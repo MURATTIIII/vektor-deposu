@@ -40,24 +40,94 @@ package dugum
 // hash/crc32, sync. Hazır veritabanı kütüphanesi kullanılamaz.
 
 import (
-	"vektordeposu/vektor" // Sonuc
+	"encoding/binary"
+	"fmt"
+	"hash/crc32"
+	"os"
+	"path/filepath"
+	"sync"
+	"vektordeposu/vektor"
 )
 
 type DiskDepo struct {
 	klasor string
+
+	mu     sync.RWMutex     // aynı anda gelen Kaydet/Getir/Ara çağrılarını sıraya sokar
+	metinF *os.File         // açık metin.dat
+	vektF  *os.File         // açık vektor.dat
+	ofset  map[uint64]int64 // id → kaydın metin.dat'taki başlangıç baytı
 	// TODO: açık dosyalar, id → ofset haritası, mmap edilmiş bölge, kilitler...
 }
 
 // AcDiskDepo, klasördeki dosyaları açmakta (yoksa oluşturmakta), kurtarma
 // adımlarını uygulamakta ve depoyu kullanıma hazırlamaktadır.
 func AcDiskDepo(klasor string) (*DiskDepo, error) {
-	// TODO
-	return nil, ErrYapilmadi
+	if err := os.MkdirAll(klasor, 0o755); err != nil {
+		return nil, err
+	}
+	bayraklar := os.O_RDWR | os.O_CREATE | os.O_APPEND
+
+	metinF, err := os.OpenFile(filepath.Join(klasor, "metin.dat"), bayraklar, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	vektF, err := os.OpenFile(filepath.Join(klasor, "vektor.dat"), bayraklar, 0o644)
+	if err != nil {
+		metinF.Close() // ikincisi açılamadı: birincisini kapat, fd sızmasın
+		return nil, err
+	}
+	return &DiskDepo{
+		klasor: klasor,
+		metinF: metinF,
+		vektF:  vektF,
+		ofset:  make(map[uint64]int64), // nil map'e yazmak panic yapar
+	}, nil
 }
 
 func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
-	// TODO
-	return ErrYapilmadi
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	if len(v) != 384*4 {
+		return fmt.Errorf("vektor uzunluğu 384*4 olmali, %d", len(v))
+	}
+
+	if _, varMi := d.ofset[id]; varMi {
+		return nil // aynı id ikinci kez gelirse diske yazmadan nil döndürünüz.
+	}
+
+	bilgi, err := d.metinF.Stat()
+	if err != nil {
+		return err
+	}
+	baslangic := bilgi.Size()
+
+	tampon := make([]byte, 16+len(metin)) // metin kaydı: [id 8][uzunluk 4][crc32 4][metin]
+	binary.LittleEndian.PutUint64(tampon[0:8], id)
+	binary.LittleEndian.PutUint32(tampon[8:12], uint32(len(metin)))
+	binary.LittleEndian.PutUint32(tampon[12:16], crc32.ChecksumIEEE([]byte(metin)))
+	copy(tampon[16:], metin)
+
+	if _, err := d.metinF.Write(tampon); err != nil {
+		return err
+	}
+	if err := d.metinF.Sync(); err != nil {
+		return err
+	}
+
+	vk := make([]byte, 8+len(v)) // vektor kaydi: [id 8][384*float32]
+	binary.LittleEndian.PutUint64(vk[0:8], id)
+	copy(vk[8:], v)
+
+	if _, err := d.vektF.Write(vk); err != nil {
+		return err
+	}
+	if err := d.vektF.Sync(); err != nil {
+		return err
+	}
+	d.ofset[id] = baslangic
+
+	return nil
 }
 
 func (d *DiskDepo) Getir(id uint64) (string, bool, error) {
