@@ -40,6 +40,15 @@ package dugum
 // hash/crc32, sync. Hazır veritabanı kütüphanesi kullanılamaz.
 
 import (
+	"encoding/binary"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sync"
+	"syscall"
+
 	"vektordeposu/vektor" // Sonuc
 )
 
@@ -66,8 +75,124 @@ func (d *DiskDepo) Getir(id uint64) (string, bool, error) {
 }
 
 func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
-	// TODO
-	return nil, ErrYapilmadi
+	if len(sorgu) != vektor.Boyut {
+		return nil, fmt.Errorf("sorgu %d sayı içermeli", vektor.Boyut)
+	}
+	if k <= 0 {
+		return nil, nil
+	}
+
+	const kayitBoyutu = 8 + vektor.Bayt
+
+	dosya, err := os.Open(filepath.Join(d.klasor, "vektor.dat"))
+	if err != nil {
+		return nil, err
+	}
+	defer dosya.Close()
+
+	bilgi, err := dosya.Stat()
+	if err != nil {
+		return nil, err
+	}
+	boyut := bilgi.Size()
+	if boyut == 0 {
+		return nil, nil
+	}
+	if boyut%kayitBoyutu != 0 {
+		return nil, fmt.Errorf("vektor.dat sonunda eksik kayıt var")
+	}
+
+	veri, err := syscall.Mmap(
+		int(dosya.Fd()), 0, int(boyut), syscall.PROT_READ, syscall.MAP_SHARED,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer syscall.Munmap(veri)
+
+	enIyiler := vektorleriTara(veri, sorgu, k)
+	for i := range enIyiler {
+		id := enIyiler[i].ID
+		metin, bulundu, err := d.Getir(id)
+		if err != nil {
+			return nil, fmt.Errorf("ID %d için metin okunamadı: %w", id, err)
+		}
+		if !bulundu {
+			return nil, fmt.Errorf("ID %d için metin bulunamadı", id)
+		}
+		enIyiler[i].Metin = metin
+	}
+	return enIyiler, nil
+}
+
+func vektorleriTara(veri []byte, sorgu []float32, k int) []vektor.Sonuc {
+	const kayitBoyutu = 8 + vektor.Bayt
+	adet := len(veri) / kayitBoyutu
+	k = min(k, adet)
+	if k <= 0 {
+		return nil
+	}
+
+	isciSayisi := min(4, runtime.GOMAXPROCS(0), max(1, adet/10000))
+	if isciSayisi == 1 {
+		return vektorAraligiTara(veri, sorgu, k)
+	}
+
+	parcalar := make([][]vektor.Sonuc, isciSayisi)
+	var bekle sync.WaitGroup
+	for i := range parcalar {
+		bas := adet * i / isciSayisi * kayitBoyutu
+		son := adet * (i + 1) / isciSayisi * kayitBoyutu
+		bekle.Add(1)
+		go func() {
+			defer bekle.Done()
+			parcalar[i] = vektorAraligiTara(veri[bas:son], sorgu, k)
+		}()
+	}
+	bekle.Wait()
+
+	sonuclar := make([]vektor.Sonuc, 0, k*isciSayisi)
+	for _, parca := range parcalar {
+		sonuclar = append(sonuclar, parca...)
+	}
+	return vektor.EnIyiK(sonuclar, k)
+}
+
+// Her parça yalnızca kendi en iyi k sonucunu tutar.
+func vektorAraligiTara(veri []byte, sorgu []float32, k int) []vektor.Sonuc {
+	const kayitBoyutu = 8 + vektor.Bayt
+	sonuclar := make([]vektor.Sonuc, 0, k)
+	for len(veri) >= kayitBoyutu {
+		kayit := (*[kayitBoyutu]byte)(veri[:kayitBoyutu])
+		veri = veri[kayitBoyutu:]
+		id := binary.LittleEndian.Uint64(kayit[:8])
+		var skor float32
+		for i, deger := range sorgu[:vektor.Boyut] {
+			ofset := 8 + i*4
+			skor += deger * math.Float32frombits(binary.LittleEndian.Uint32(kayit[ofset:]))
+		}
+
+		konum := len(sonuclar)
+		if konum == k {
+			konum--
+			son := sonuclar[konum]
+			if skor < son.Skor || (skor == son.Skor && id >= son.ID) {
+				continue
+			}
+		} else {
+			sonuclar = append(sonuclar, vektor.Sonuc{})
+		}
+		for konum > 0 {
+			onceki := sonuclar[konum-1]
+			if skor < onceki.Skor || (skor == onceki.Skor && id >= onceki.ID) {
+				break
+			}
+			sonuclar[konum] = onceki
+			konum--
+		}
+		sonuclar[konum] = vektor.Sonuc{ID: id, Skor: skor}
+	}
+	return sonuclar
 }
 
 func (d *DiskDepo) Sayi() int {
