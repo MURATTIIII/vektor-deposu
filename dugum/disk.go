@@ -93,7 +93,7 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 	}
 
 	if _, varMi := d.ofset[id]; varMi {
-		return nil // aynı id ikinci kez gelirse diske yazmadan nil döndürünüz.
+		return nil 
 	}
 
 	bilgi, err := d.metinF.Stat()
@@ -131,8 +131,28 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 }
 
 func (d *DiskDepo) Getir(id uint64) (string, bool, error) {
-	// TODO: id → ofset haritasından metin.dat'taki yeri bulunuz (pread kullanılabilir).
-	return "", false, ErrYapilmadi
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	ofs, varMi := d.ofset[id]
+	if !varMi {
+		return "", false, nil
+	}
+	baslik := make([]byte, 16) // [id 8][uzunluk 4][crc32 4]
+	if _, err := d.metinF.ReadAt(baslik, ofs); err != nil {
+		return "", false, err
+	}
+	uzunluk := binary.LittleEndian.Uint32(baslik[8:12])
+	crcBeklenen := binary.LittleEndian.Uint32(baslik[12:16])
+	
+	metinBayt := make([]byte, uzunluk)
+	if _, err := d.metinF.ReadAt(metinBayt, ofs+16); err != nil {
+		return "", false, err
+	}
+	if crc32.ChecksumIEEE(metinBayt) != crcBeklenen {
+		return "", false, fmt.Errorf(" id=%d:crc uyuşmuyor", id)
+	}
+	return string(metinBayt), true, nil
 }
 
 func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
@@ -141,11 +161,19 @@ func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
 }
 
 func (d *DiskDepo) Sayi() int {
-	// TODO
-	return 0
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	return len(d.ofset)
 }
 
 func (d *DiskDepo) Kapat() error {
-	// TODO: munmap, close
-	return nil
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	hata1 := d.metinF.Close()
+	hata2 := d.vektF.Close()
+	if hata1 != nil {
+		return hata1
+	}
+	return hata2 
 }
