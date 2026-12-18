@@ -313,8 +313,20 @@ bu listeler birleştirilir. İlk tarama 2,503 saniye sürdü ve ısınma olarak
 ortalamaya dahil edilmedi. Gerçek T5
 ölçümü için `AcDiskDepo` ve `Getir` tamamlandıktan sonra tek düğüm
 üzerinden sıcak önbellekte `ASK 10` çalıştırılacak.
-Eşzamanlı `Kaydet` ve `Ara` doğrulandıktan sonra eşleme tasarımı
-burada belgelenecek.
+
+### mmap eşlemesi ve eşzamanlı erişim
+
+`Ara`, `vektor.dat` dosyasının güncel boyutunu okuyup dosyayı sorgu
+boyunca salt okunur olarak eşler. Dosya boşsa sonuç listesi boştur.
+Her kayıt 1544 bayttır. Dosya boyutu bu değerin katı değilse arama
+hata döndürür.
+
+Arama, dosya boyutunu okumadan önce ortak okuma kilidini alır. Kilidi
+vektör taraması, seçilen kayıtların metinlerini okuma ve `munmap`
+tamamlanana kadar tutar. `Kaydet` aynı kilidin yazma modunu kullandığı
+için bu süre boyunca bekler. Yeni kayıt başarıyla yazıldıktan sonra
+bir sonraki arama dosyanın büyümüş boyutunu yeniden okuyup eşler. Böylece
+eşleme her sorguda dosyanın güncel boyutuna göre kurulur.
 
 ### M1 — Dosyayı okuyarak ve mmap ile arama
 
