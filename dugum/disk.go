@@ -52,6 +52,8 @@ import (
 	"vektordeposu/vektor"
 )
 
+const vektKayitBoyu = 8 + vektor.Bayt // vektor.dat'ta bir kayıt: 1544 bayt
+
 type DiskDepo struct {
 	klasor string
 
@@ -79,12 +81,108 @@ func AcDiskDepo(klasor string) (*DiskDepo, error) {
 		metinF.Close() // ikincisi açılamadı: birincisini kapat, fd sızmasın
 		return nil, err
 	}
-	return &DiskDepo{
+
+	d := &DiskDepo{
 		klasor: klasor,
 		metinF: metinF,
 		vektF:  vektF,
 		ofset:  make(map[uint64]int64), // nil map'e yazmak panic yapar
-	}, nil
+	}
+	if err := d.kurtar(); err != nil {
+		metinF.Close()
+		vektF.Close()
+		return nil, err
+	}
+	return d, nil
+}
+
+// kurtar, açılışta iki dosyayı tutarlı hâle getirir ve id → ofset haritasını kurar.
+// AcDiskDepo içinden, depo daha kimseye verilmeden çağrılır; kilit gerekmez.
+func (d *DiskDepo) kurtar() error {
+	// 1) metin.dat: baştan sona geçerli kayıtları sırayla bul
+	mBilgi, err := d.metinF.Stat()
+	if err != nil {
+		return err
+	}
+	metinBoyut := mBilgi.Size()
+
+	type kayit struct {
+		id  uint64
+		ofs int64
+	}
+	var kayitlar []kayit
+	var ofs int64
+	baslik := make([]byte, 16)
+	for ofs+16 <= metinBoyut {
+		if _, err := d.metinF.ReadAt(baslik, ofs); err != nil {
+			return err
+		}
+		id := binary.LittleEndian.Uint64(baslik[0:8])
+		uzunluk := int64(binary.LittleEndian.Uint32(baslik[8:12]))
+		crc := binary.LittleEndian.Uint32(baslik[12:16])
+
+		if ofs+16+uzunluk > metinBoyut {
+			break // yarım kayıt: metin dosya sonuna sığmıyor
+		}
+		metin := make([]byte, uzunluk)
+		if _, err := d.metinF.ReadAt(metin, ofs+16); err != nil {
+			return err
+		}
+		if crc32.ChecksumIEEE(metin) != crc {
+			break // bozuk kayıt
+		}
+		kayitlar = append(kayitlar, kayit{id: id, ofs: ofs})
+		ofs += 16 + uzunluk
+	}
+
+	// 2) vektor.dat: kaç tam kayıt var (yarım olan sayılmaz)
+	vBilgi, err := d.vektF.Stat()
+	if err != nil {
+		return err
+	}
+	vektBoyut := vBilgi.Size()
+	n := min(len(kayitlar), int(vektBoyut/vektKayitBoyu))
+
+	// 3) ortak önek: i'nci vektörün id'si i'nci metninkiyle aynı olmalı
+	idBayt := make([]byte, 8)
+	for i := 0; i < n; i++ {
+		if _, err := d.vektF.ReadAt(idBayt, int64(i)*vektKayitBoyu); err != nil {
+			return err
+		}
+		if binary.LittleEndian.Uint64(idBayt) != kayitlar[i].id {
+			n = i
+			break
+		}
+	}
+
+	// 4) fazlalıkları kes (ftruncate) ve kesmeyi de kalıcı yap (fsync)
+	metinSon := ofs // geçerli kayıtların hepsi tutuluyorsa
+	if n < len(kayitlar) {
+		metinSon = kayitlar[n].ofs // n'inci kayıttan itibaren at
+	}
+	if metinSon < metinBoyut {
+		if err := d.metinF.Truncate(metinSon); err != nil {
+			return err
+		}
+		if err := d.metinF.Sync(); err != nil {
+			return err
+		}
+	}
+	vektSon := int64(n) * vektKayitBoyu
+	if vektSon < vektBoyut {
+		if err := d.vektF.Truncate(vektSon); err != nil {
+			return err
+		}
+		if err := d.vektF.Sync(); err != nil {
+			return err
+		}
+	}
+
+	// 5) haritayı yalnızca iki dosyada da tam olan kayıtlarla kur
+	for i := 0; i < n; i++ {
+		d.ofset[kayitlar[i].id] = kayitlar[i].ofs
+	}
+	return nil
 }
 
 func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
@@ -112,24 +210,37 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 	copy(tampon[16:], metin)
 
 	if _, err := d.metinF.Write(tampon); err != nil {
+		d.metinF.Truncate(baslangic) // yarım yazılanı geri al
 		return err
 	}
 	if err := d.metinF.Sync(); err != nil {
+		d.metinF.Truncate(baslangic)
 		return err
 	}
+
+	vBilgi, err := d.vektF.Stat()
+	if err != nil {
+		d.metinF.Truncate(baslangic)
+		return err
+	}
+	vektBaslangic := vBilgi.Size()
 
 	vk := make([]byte, 8+len(v)) // vektor kaydi: [id 8][384*float32]
 	binary.LittleEndian.PutUint64(vk[0:8], id)
 	copy(vk[8:], v)
 
 	if _, err := d.vektF.Write(vk); err != nil {
+		d.vektF.Truncate(vektBaslangic)
+		d.metinF.Truncate(baslangic) // metin de geri: ikisi birlikte ya var ya yok
 		return err
 	}
 	if err := d.vektF.Sync(); err != nil {
+		d.vektF.Truncate(vektBaslangic)
+		d.metinF.Truncate(baslangic)
 		return err
 	}
-	d.ofset[id] = baslangic
 
+	d.ofset[id] = baslangic // EN SON: iki fsync de bittikten sonra
 	return nil
 }
 
