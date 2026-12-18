@@ -43,9 +43,12 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
+	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
+	"syscall"
 	"vektordeposu/vektor"
 )
 
@@ -93,7 +96,7 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 	}
 
 	if _, varMi := d.ofset[id]; varMi {
-		return nil 
+		return nil
 	}
 
 	bilgi, err := d.metinF.Stat()
@@ -133,7 +136,11 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 func (d *DiskDepo) Getir(id uint64) (string, bool, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
+	return d.getirKilitli(id)
+}
 
+// getirKilitli çağrılırken mu tutulmalıdır.
+func (d *DiskDepo) getirKilitli(id uint64) (string, bool, error) {
 	ofs, varMi := d.ofset[id]
 	if !varMi {
 		return "", false, nil
@@ -144,7 +151,6 @@ func (d *DiskDepo) Getir(id uint64) (string, bool, error) {
 	}
 	uzunluk := binary.LittleEndian.Uint32(baslik[8:12])
 	crcBeklenen := binary.LittleEndian.Uint32(baslik[12:16])
-	
 	metinBayt := make([]byte, uzunluk)
 	if _, err := d.metinF.ReadAt(metinBayt, ofs+16); err != nil {
 		return "", false, err
@@ -156,8 +162,122 @@ func (d *DiskDepo) Getir(id uint64) (string, bool, error) {
 }
 
 func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
-	// TODO
-	return nil, ErrYapilmadi
+	if len(sorgu) != vektor.Boyut {
+		return nil, fmt.Errorf("sorgu %d sayi içermeli", vektor.Boyut)
+	}
+	if k <= 0 {
+		return nil, nil
+	}
+
+	const kayitBoyutu = 8 + vektor.Bayt
+
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	dosya := d.vektF
+
+	bilgi, err := dosya.Stat()
+	if err != nil {
+		return nil, err
+	}
+	boyut := bilgi.Size()
+	if boyut == 0 {
+		return nil, nil
+	}
+	if boyut%kayitBoyutu != 0 {
+		return nil, fmt.Errorf("vektor.dat sonunda eksik kayit var")
+	}
+
+	veri, err := syscall.Mmap(
+		int(dosya.Fd()), 0, int(boyut), syscall.PROT_READ, syscall.MAP_SHARED,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer syscall.Munmap(veri)
+
+	enIyiler := vektorleriTara(veri, sorgu, k)
+	for i := range enIyiler {
+		id := enIyiler[i].ID
+		metin, bulundu, err := d.getirKilitli(id)
+		if err != nil {
+			return nil, fmt.Errorf("ID %d için metin okunamadi: %w", id, err)
+		}
+		if !bulundu {
+			return nil, fmt.Errorf("ID %d için metin bulunamadi", id)
+		}
+		enIyiler[i].Metin = metin
+	}
+	return enIyiler, nil
+}
+
+func vektorleriTara(veri []byte, sorgu []float32, k int) []vektor.Sonuc {
+	const kayitBoyutu = 8 + vektor.Bayt
+	adet := len(veri) / kayitBoyutu
+	k = min(k, adet)
+	if k <= 0 {
+		return nil
+	}
+
+	isciSayisi := min(4, runtime.GOMAXPROCS(0), max(1, adet/10000))
+	if isciSayisi == 1 {
+		return vektorAraligiTara(veri, sorgu, k)
+	}
+
+	parcalar := make([][]vektor.Sonuc, isciSayisi)
+	var bekle sync.WaitGroup
+	for i := range parcalar {
+		bas := adet * i / isciSayisi * kayitBoyutu
+		son := adet * (i + 1) / isciSayisi * kayitBoyutu
+		bekle.Add(1)
+		go func() {
+			defer bekle.Done()
+			parcalar[i] = vektorAraligiTara(veri[bas:son], sorgu, k)
+		}()
+	}
+	bekle.Wait()
+
+	sonuclar := make([]vektor.Sonuc, 0, k*isciSayisi)
+	for _, parca := range parcalar {
+		sonuclar = append(sonuclar, parca...)
+	}
+	return vektor.EnIyiK(sonuclar, k)
+}
+
+// Her parça yalnızca kendi en iyi k sonucunu tutar.
+func vektorAraligiTara(veri []byte, sorgu []float32, k int) []vektor.Sonuc {
+	const kayitBoyutu = 8 + vektor.Bayt
+	sonuclar := make([]vektor.Sonuc, 0, k)
+	for len(veri) >= kayitBoyutu {
+		kayit := (*[kayitBoyutu]byte)(veri[:kayitBoyutu])
+		veri = veri[kayitBoyutu:]
+		id := binary.LittleEndian.Uint64(kayit[:8])
+		var skor float32
+		for i, deger := range sorgu[:vektor.Boyut] {
+			ofset := 8 + i*4
+			skor += deger * math.Float32frombits(binary.LittleEndian.Uint32(kayit[ofset:]))
+		}
+
+		konum := len(sonuclar)
+		if konum == k {
+			konum--
+			son := sonuclar[konum]
+			if skor < son.Skor || (skor == son.Skor && id >= son.ID) {
+				continue
+			}
+		} else {
+			sonuclar = append(sonuclar, vektor.Sonuc{})
+		}
+		for konum > 0 {
+			onceki := sonuclar[konum-1]
+			if skor < onceki.Skor || (skor == onceki.Skor && id >= onceki.ID) {
+				break
+			}
+			sonuclar[konum] = onceki
+			konum--
+		}
+		sonuclar[konum] = vektor.Sonuc{ID: id, Skor: skor}
+	}
+	return sonuclar
 }
 
 func (d *DiskDepo) Sayi() int {
@@ -175,5 +295,5 @@ func (d *DiskDepo) Kapat() error {
 	if hata1 != nil {
 		return hata1
 	}
-	return hata2 
+	return hata2
 }
