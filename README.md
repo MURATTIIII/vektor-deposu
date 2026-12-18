@@ -310,9 +310,27 @@ dahil edildi.
 İyileştirilmiş sürüm en fazla dört goroutine ile ayrı dosya aralıklarını
 tarar. Her goroutine yalnızca kendi en iyi 10 sonucunu tutar. Son aşamada
 bu listeler birleştirilir. İlk tarama 2,503 saniye sürdü ve ısınma olarak
-ortalamaya dahil edilmedi. Gerçek T5
-ölçümü için `AcDiskDepo` ve `Getir` tamamlandıktan sonra tek düğüm
-üzerinden sıcak önbellekte `ASK 10` çalıştırılacak.
+ortalamaya dahil edilmedi.
+
+### T5 — Tek düğümde uçtan uca ASK 10
+
+`40e5779` sürümünden alınan geçici kopyada Apple M2 ve 8 GB RAM ile
+macOS üzerinde, `GOMAXPROCS=4` ayarıyla ölçüldü. Tek disk düğümü
+`arama-verisi` ile üretilen 1.000.000 kaydı açılışta yükledi.
+Koordinatör `KOPYA=1`, `YERLESIM=basit` ve `sahte-embedder` ile
+çalıştırıldı. TCP istemcisinin `ASK 10 arama deneme kaydi` komutunu
+göndermesinden onuncu sonuç satırını okumasına kadar geçen süre ölçüldü.
+
+| Isınma | 1. tekrar | 2. tekrar | 3. tekrar | Sıcak ortalama |
+| ---: | ---: | ---: | ---: | ---: |
+| 2,086 sn | 0,145 sn | 0,142 sn | 0,164 sn | 0,150 sn |
+
+Tüm sorgular `RESULTS 10 1/1` döndürdü. Üç sıcak tekrar da 2 saniyenin
+altında kaldı. Geçici ölçüm kopyasında önceden üretilen kayıtların
+ID'leri basit koordinatörün bellek kataloğuna eklendi ve macOS
+derlemesi için Linux'a özgü `Pdeathsig` ayarı çıkarıldı. Teslim
+yapılandırmasındaki Linux ve kalıcı katalog ile T5 doğrulaması bekliyor.
+
 
 ### mmap eşlemesi ve eşzamanlı erişim
 
