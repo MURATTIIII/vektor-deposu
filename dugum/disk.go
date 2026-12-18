@@ -49,7 +49,6 @@ import (
 	"runtime"
 	"sync"
 	"syscall"
-
 	"vektordeposu/vektor"
 )
 
@@ -152,7 +151,6 @@ func (d *DiskDepo) getirKilitli(id uint64) (string, bool, error) {
 	}
 	uzunluk := binary.LittleEndian.Uint32(baslik[8:12])
 	crcBeklenen := binary.LittleEndian.Uint32(baslik[12:16])
-
 	metinBayt := make([]byte, uzunluk)
 	if _, err := d.metinF.ReadAt(metinBayt, ofs+16); err != nil {
 		return "", false, err
@@ -165,7 +163,7 @@ func (d *DiskDepo) getirKilitli(id uint64) (string, bool, error) {
 
 func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
 	if len(sorgu) != vektor.Boyut {
-		return nil, fmt.Errorf("sorgu %d sayı içermeli", vektor.Boyut)
+		return nil, fmt.Errorf("sorgu %d sayi içermeli", vektor.Boyut)
 	}
 	if k <= 0 {
 		return nil, nil
@@ -186,7 +184,7 @@ func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
 		return nil, nil
 	}
 	if boyut%kayitBoyutu != 0 {
-		return nil, fmt.Errorf("vektor.dat sonunda eksik kayıt var")
+		return nil, fmt.Errorf("vektor.dat sonunda eksik kayit var")
 	}
 
 	veri, err := syscall.Mmap(
@@ -202,10 +200,10 @@ func (d *DiskDepo) Ara(sorgu []float32, k int) ([]vektor.Sonuc, error) {
 		id := enIyiler[i].ID
 		metin, bulundu, err := d.getirKilitli(id)
 		if err != nil {
-			return nil, fmt.Errorf("ID %d için metin okunamadı: %w", id, err)
+			return nil, fmt.Errorf("ID %d için metin okunamadi: %w", id, err)
 		}
 		if !bulundu {
-			return nil, fmt.Errorf("ID %d için metin bulunamadı", id)
+			return nil, fmt.Errorf("ID %d için metin bulunamadi", id)
 		}
 		enIyiler[i].Metin = metin
 	}
