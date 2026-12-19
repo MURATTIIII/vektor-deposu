@@ -287,3 +287,85 @@ protoc --go_out=. --go_opt=module=vektordeposu --go-grpc_out=. --go-grpc_opt=mod
 ```
 
 Değişikliğin gerekçesi README'nize yazılmalıdır.
+
+## Üye 2 — Vektör araması ve T5
+
+Test verisini yeni bir klasöre üretmek için:
+
+```sh
+go run ./cmd/arama-verisi -n 1000000 -klasor arama-verisi-1m
+```
+
+macOS üzerinde Apple M2 ve 8 GB RAM ile 1.000.000 kayıtlık
+`vektor.dat` dosyasını `mmap` ile eşledik. Tek Go sürecinde ilk
+taramayı ısınma için kullandık ve sonraki üç taramada en iyi 10 sonucu
+hesaplama süresini ölçtük. Süreye skor hesaplama ve sonuç sıralaması
+dahil edildi.
+
+| Ölçüm | Tekrar 1 | Tekrar 2 | Tekrar 3 | Ortalama |
+| --- | ---: | ---: | ---: | ---: |
+| Doğrudan vektör taraması ve sıralama | 6,123 sn | 4,564 sn | 3,142 sn | 4,610 sn |
+| Sınırlı sonuç listesi ve paralel tarama | 0,140 sn | 0,120 sn | 0,119 sn | 0,126 sn |
+
+İyileştirilmiş sürüm en fazla dört goroutine ile ayrı dosya aralıklarını
+tarar. Her goroutine yalnızca kendi en iyi 10 sonucunu tutar. Son aşamada
+bu listeler birleştirilir. İlk tarama 2,503 saniye sürdü ve ısınma olarak
+ortalamaya dahil edilmedi.
+
+### T5 — Tek düğümde uçtan uca ASK 10
+
+`40e5779` sürümünden alınan geçici kopyada Apple M2 ve 8 GB RAM ile
+macOS üzerinde, `GOMAXPROCS=4` ayarıyla ölçüldü. Tek disk düğümü
+`arama-verisi` ile üretilen 1.000.000 kaydı açılışta yükledi.
+Koordinatör `KOPYA=1`, `YERLESIM=basit` ve `sahte-embedder` ile
+çalıştırıldı. TCP istemcisinin `ASK 10 arama deneme kaydi` komutunu
+göndermesinden onuncu sonuç satırını okumasına kadar geçen süre ölçüldü.
+
+| Isınma | 1. tekrar | 2. tekrar | 3. tekrar | Sıcak ortalama |
+| ---: | ---: | ---: | ---: | ---: |
+| 2,086 sn | 0,145 sn | 0,142 sn | 0,164 sn | 0,150 sn |
+
+Tüm sorgular `RESULTS 10 1/1` döndürdü. Üç sıcak tekrar da 2 saniyenin
+altında kaldı. Geçici ölçüm kopyasında önceden üretilen kayıtların
+ID'leri basit koordinatörün bellek kataloğuna eklendi ve macOS
+derlemesi için Linux'a özgü `Pdeathsig` ayarı çıkarıldı. Teslim
+yapılandırmasındaki Linux ve kalıcı katalog ile T5 doğrulaması bekliyor.
+
+
+### mmap eşlemesi ve eşzamanlı erişim
+
+`Ara`, `vektor.dat` dosyasının güncel boyutunu okuyup dosyayı sorgu
+boyunca salt okunur olarak eşler. Dosya boşsa sonuç listesi boştur.
+Her kayıt 1544 bayttır. Dosya boyutu bu değerin katı değilse arama
+hata döndürür.
+
+Arama, dosya boyutunu okumadan önce ortak okuma kilidini alır. Kilidi
+vektör taraması, seçilen kayıtların metinlerini okuma ve `munmap`
+tamamlanana kadar tutar. `Kaydet` aynı kilidin yazma modunu kullandığı
+için bu süre boyunca bekler. Yeni kayıt başarıyla yazıldıktan sonra
+bir sonraki arama dosyanın büyümüş boyutunu yeniden okuyup eşler. Böylece
+eşleme her sorguda dosyanın güncel boyutuna göre kurulur.
+
+### M1 — Dosyayı okuyarak ve mmap ile arama
+
+Ölçüm Apple M2, 8 GB RAM ve Apple SSD AP0512Z üzerinde macOS 26.2'de
+doğrudan çalıştırıldı. Her yöntem için bir ısınma çalıştırması ve üç
+ölçüm yapıldı. İki yöntem de aynı 1.000.000 vektörü ve aynı en iyi 10
+sonuç algoritmasını kullandı. Süreye dosyayı okuma veya eşleme, tarama
+ve sıralama dahildir. Sayfa hataları süreç için `getrusage` farkıyla
+ölçüldü.
+
+```sh
+M1_VEKTOR="$PWD/arama-verisi-1m/vektor.dat" GOMAXPROCS=4 go test ./dugum -run '^TestM1$' -count=1 -v
+```
+
+| Yöntem | 1. tekrar | 2. tekrar | 3. tekrar | Ortalama | Minor ort. | Major ort. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| mmap | 186,768 ms | 167,061 ms | 172,341 ms | 175,390 ms | 94.104,0 | 142,7 |
+| read | 698,615 ms | 730,593 ms | 932,482 ms | 787,230 ms | 58.814,3 | 0,0 |
+
+Bu ölçümde mmap yaklaşık 4,5 kat daha hızlıydı. `read` tüm dosyayı
+ayrı bir kullanıcı alanı tamponuna kopyalarken mmap taramayı dosya
+eşlemesi üzerinden yapıyor. mmap denemelerindeki major hatalar
+428, 0 ve 0 olarak ölçüldü. İlk ölçümde önbellek tamamen sıcak
+kalmamıştı. Ayrı bir soğuk önbellek deneyi yapılmadı.
