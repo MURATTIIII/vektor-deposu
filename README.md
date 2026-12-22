@@ -369,3 +369,122 @@ ayrı bir kullanıcı alanı tamponuna kopyalarken mmap taramayı dosya
 eşlemesi üzerinden yapıyor. mmap denemelerindeki major hatalar
 428, 0 ve 0 olarak ölçüldü. İlk ölçümde önbellek tamamen sıcak
 kalmamıştı. Ayrı bir soğuk önbellek deneyi yapılmadı.
+
+## Üye 3 — Shard koordinasyonu (`ShardYerlesim`)
+
+Kod: `koordinator/shard.go`, `koordinator/yerlesim.go`, testler `koordinator/*_test.go`.
+`kume.conf` içinde `YERLESIM=shard` ile çalışmaktadır.
+
+### Shard haritası
+
+- Shard sayısı **sabit 60**'tır: `shard = id % 60`. Düğüm sayısı değişse de bir id hep aynı
+  shard'da kalır.
+- Her shard `R` farklı düğümdedir. R = 2 iken tabloda 60 × 2 = **120 kopya** vardır. 120; 2, 3, 4,
+  5, 6, 8 ve 10 düğüme tam bölündüğü için bu düğüm sayılarında her düğüme eşit sayıda kopya düşer.
+- **Yeni düğüm katılınca** yalnızca tablo değişir. Yeni düğüm, payına düşen sayıya
+  (`120 / düğüm sayısı`) ulaşana kadar her seferinde en yüklü düğümden bir shard devralır.
+  5 düğümlü kümeye 6. düğüm katılınca 120 kopyanın yalnızca 20'si yer değiştirir (her eski
+  düğümden 4).
+- **Tablo ile katalog ayrıdır.** Tablo "yeni kayıt nereye yazılsın?" sorusunu, katalog ise
+  "bu kayıt nerede?" sorusunu cevaplar. Katalog her id için kaydın gerçekten yazıldığı düğümleri
+  sakladığı için tablo değişince eski kayıtları taşımak gerekmez.
+- Harita ayrıca diske yazılmaz. Koordinatör üye listesini `uyeler.txt` dosyasından yükler; harita
+  bu listedeki düğümler sırayla eklenerek yeniden kurulur.
+
+Neden shard sayısı düğüm sayısına eşit değil? `id % 5` kullanılsaydı 6. düğüm katılınca ya hiç
+kayıt almazdı ya da kural `id % 6` olur ve id 12 shard 2'den shard 0'a geçerdi: kayıt düğüm 3 ve
+4'teyken düğüm 1 ve 2'de aranırdı.
+
+### ADD, GET, ASK
+
+- **ADD:** Aynı id için eşzamanlı iki ADD'den yalnızca biri geçer: katalog kontrolü ve "eklenmekte"
+  işareti aynı kilit altındadır. Haritadaki `R` canlı düğüme `Kaydet` **paralel** gönderilir
+  (3 sn). Başarısız olanın yerine sıradaki canlı düğüm denenir; yedekler her shard'da farklı
+  düğümden başlar, böylece ölen düğümün yükü tek bir düğüme binmez. `R` onay gelmeden kataloğa
+  yazılmaz ve `OK` denmez.
+- **GET:** Katalogdaki kopyalar sırayla denenir, önce canlılar (her biri 1 sn). İlk cevapta durulur.
+- **ASK:** Bütün canlı düğümlere **aynı anda** sorulur (2 sn). Aynı id bir kez sayılır, katalogda
+  olmayanlar atılır, en iyi `k` sonuç döndürülür. Donan bir düğüm ASK'ı 2 saniyeden fazla
+  bekletmez.
+
+### Test sonuçları
+
+Ortam: Windows 11, WSL2 ve Docker Desktop; 5 düğüm, `R=2`, `sahte-embedder`, `DEPO=disk`.
+
+**T1:** 10.000 ADD'nin hepsi `OK`. Ölçüt: ortalama `10.000 × 2 / 5 = 4000`, her düğüm
+`3200` ile `4800` arasında olmalıdır.
+
+| Düğüm | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Kayıt | 3989 | 3989 | 4008 | 4007 | 4007 |
+| Ortalamadan sapma | %−0,3 | %−0,3 | %+0,2 | %+0,2 | %+0,2 |
+
+**T2:** Düğüm 3 `kill -9` ile öldürüldükten sonra 10.000 GET'in hepsi aynı metni döndürdü,
+20 ASK'ın sonuçları öncekiyle aynıydı (`RESULTS 10 4/5`).
+
+**T3:** 6000 ADD gönderilirken düğüm 2 `kill -9` ile öldürüldü ve 4 sn sonra yeniden başlatıldı.
+6000 ADD'nin hepsi `OK` aldı (yedek düğümler kullanıldı); `OK` almış 6000 id'nin hepsi GET ile
+okundu.
+
+### Bilinen eksikler
+
+- Katalog şimdilik bellektedir (`BellekKatalog`); kalıcı `katalog.log` ve koordinatör kurtarması
+  Üye 4 tarafından eklenecektir. O zamana kadar T4 geçmez.
+- `R` kopya toplanamayan bir ADD'de yazılmış kopyalar düğümde kalır. Katalogda olmadıkları için
+  hiçbir cevapta görünmezler. Ama aynı id sonra farklı bir metinle eklenirse o düğüm eski metni
+  korur (düğümler idempotenttir).
+
+### M4 (bonus) — Düğüm sayısına göre `ASK 10` süresi
+
+Ortam: Windows 11, WSL2 ve Docker Desktop; Intel i7-13650HX (20 iş parçacığı), WSL'e ayrılan
+bellek 7,6 GB. Bütün düğümler aynı bilgisayarda, ayrı konteynerlerde çalıştı. `DEPO=disk`,
+`YERLESIM=shard`, `sahte-embedder`. Her düğümde eşit kayıt olsun diye `KOPYA=1` kullanıldı ve
+düğüm başına 5000 kayıt yüklendi (N düğümde 5000 × N kayıt).
+
+```bash
+docker compose exec koordinator yuk ekle -n $((5000*N)) -es 4 -ilk 1
+docker compose exec koordinator yuk sor -n 20 -k 10              # ısınma
+docker compose exec koordinator yuk sor -n 100 -k 10 -es 1       # 3 kez
+```
+
+| Düğüm | Toplam kayıt | 1. tekrar | 2. tekrar | 3. tekrar | Ortalama |
+|---|---:|---:|---:|---:|---:|
+| 1 | 5.000 | 4,78 ms | 4,72 ms | 4,83 ms | **4,78 ms** |
+| 3 | 15.000 | 3,99 ms | 3,66 ms | 3,54 ms | **3,73 ms** |
+| 5 | 25.000 | 6,15 ms | 6,44 ms | 6,08 ms | **6,22 ms** |
+
+Her tekrar 100 ASK'ın ortalamasıdır; bütün sorgularda bütün düğümler cevap verdi (`1/1`, `3/3`,
+`5/5`).
+
+**Yorum.** Scatter-gather'da her düğüm yalnızca kendi kayıtlarını, diğerleriyle aynı anda tarar.
+Düğüm başına kayıt sayısı sabit kaldığı için süre düğüm sayısından bağımsız olmalıdır. Sorgular
+sırayla gönderilseydi süre düğüm sayısıyla doğru orantılı artardı (5 düğümde ~5 kat). Ölçümde
+toplam veri 5 katına çıktığı hâlde süre yalnızca ~1,3 katına çıktı; beklenti karşılandı.
+
+Küçük farkların nedenleri:
+
+- 5000 kaydı taramak çok kısa sürmektedir; sürenin çoğu sabit işlerden gelmektedir (sorunun
+  embedder'da vektöre çevrilmesi, gRPC çağrısı, sonuçların birleştirilmesi). Bu yüzden 1 ve 3
+  düğüm arasındaki fark ölçüm gürültüsü düzeyindedir.
+- Koordinatör **en yavaş** düğümün cevabını beklemektedir. Düğüm sayısı arttıkça birinin gecikme
+  ihtimali artar; 5 düğümdeki ~1,4 ms'lik artış bundandır. Birleştirilecek sonuç sayısı da
+  (5 × 10) artmaktadır.
+- Bütün düğümler aynı bilgisayarın işlemcisini ve diskini paylaştığı için gerçek çok makineli
+  kümede paralellik daha iyi olacaktır.
+
+### Ölçüm sırasında görülen: yük altında ADD hataları
+
+Tek düğümlü disk deposu saniyede ~39 ADD yazabilmektedir; her kayıtta iki `fsync` yapılmakta ve bu
+sırada düğümün kilidi tutulmaktadır. 1500 ADD ile ölçülen gecikme:
+
+| Eşzamanlı bağlantı | Hız | Ortalama gecikme | p99 |
+|---|---:|---:|---:|
+| 1 | 39,0 ADD/sn | 26 ms | 80 ms |
+| 4 | 39,0 ADD/sn | 102 ms | 231 ms |
+| 16 | 31,0 ADD/sn | 514 ms | 2700 ms |
+
+Bağlantı sayısı artınca hız artmamakta, istekler düğümde sıraya girmektedir. Daha uzun bir yükte
+(16 bağlantı, 20.000 ADD) bekleme 3 saniyelik `Kaydet` süresini aştı ve ADD'lerin bir kısmı
+`ERROR YETERSIZ_KOPYA` aldı. Bu, ödevin istediği davranıştır: `OK` almayan kayıt katalogda yoktur
+ve hiçbir cevapta görünmez. Grup commit (bonus) birden fazla kaydı tek `fsync` ile yazarak bu
+darboğazı azaltabilir.
