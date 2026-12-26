@@ -1,0 +1,7 @@
+=== RUN   TestT3
+    senaryo_test.go:73: SIGKILL doğrulandı: dugum, sıra=4, pid=134
+    senaryo_test.go:73: 10000 OK, 0 kesilen bağlantı, 97.432 sn
+    senaryo_test.go:77: GET 10000/10000 tam metin doğru
+    senaryo_test.go:103: Düğüm 4 yeniden katıldı, 1000 yerel metin-vektör çifti doğrulandı.
+--- PASS: TestT3 (101.59s)
+PASS

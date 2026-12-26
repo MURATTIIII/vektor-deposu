@@ -1,0 +1,10 @@
+=== RUN   TestT5
+    t5_test.go:24: 1000000 kayıt üretildi: /vd-veri/TestT54191789567/001/dugum-1
+
+    t5_test.go:61: Isınma: 94.729295ms
+    t5_test.go:67: Sıcak 1: 97.829008ms
+    t5_test.go:67: Sıcak 2: 98.643031ms
+    t5_test.go:67: Sıcak 3: 101.589723ms
+    t5_test.go:71: Sıcak ortalama: 99.35392ms
+--- PASS: TestT5 (9.16s)
+PASS

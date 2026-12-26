@@ -1,0 +1,220 @@
+=== RUN   TestKatalogEszamanli
+--- PASS: TestKatalogEszamanli (0.01s)
+=== RUN   TestKatalogGecersizKopya
+--- PASS: TestKatalogGecersizKopya (0.00s)
+=== RUN   TestKatalogKurtarma
+--- PASS: TestKatalogKurtarma (0.02s)
+=== RUN   TestKatalogYazmaHatasi
+--- PASS: TestKatalogYazmaHatasi (0.00s)
+=== RUN   TestKatalogAsyaYenidenAcilis
+2026/12/26 13:31:55 dugum-1 kümeye katıldı (127.0.0.1:8101)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 1, toplam: 1} [
+	Üye 127.0.0.1:8101        dugum-1   CANLI
+]
+2026/12/26 13:31:55 dugum-2 kümeye katıldı (127.0.0.1:8102)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 2, toplam: 2} [
+	Üye 127.0.0.1:8101        dugum-1   CANLI
+	Üye 127.0.0.1:8102        dugum-2   CANLI
+]
+2026/12/26 13:31:55 dugum-3 kümeye katıldı (127.0.0.1:8103)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 3, toplam: 3} [
+	Üye 127.0.0.1:8101        dugum-1   CANLI
+	Üye 127.0.0.1:8102        dugum-2   CANLI
+	Üye 127.0.0.1:8103        dugum-3   CANLI
+]
+2026/12/26 13:31:55 dugum-4 kümeye katıldı (127.0.0.1:8104)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 4, toplam: 4} [
+	Üye 127.0.0.1:8101        dugum-1   CANLI
+	Üye 127.0.0.1:8102        dugum-2   CANLI
+	Üye 127.0.0.1:8103        dugum-3   CANLI
+	Üye 127.0.0.1:8104        dugum-4   CANLI
+]
+2026/12/26 13:31:55 dugum-5 kümeye katıldı (127.0.0.1:8105)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 5, toplam: 5} [
+	Üye 127.0.0.1:8101        dugum-1   CANLI
+	Üye 127.0.0.1:8102        dugum-2   CANLI
+	Üye 127.0.0.1:8103        dugum-3   CANLI
+	Üye 127.0.0.1:8104        dugum-4   CANLI
+	Üye 127.0.0.1:8105        dugum-5   CANLI
+]
+2026/12/26 13:31:55 5 düğüm kimliği /tmp/TestKatalogAsyaYenidenAcilis3207043187/001/uyeler.txt dosyasından yüklendi (kalp atışı gelene kadar OLU)
+--- PASS: TestKatalogAsyaYenidenAcilis (0.01s)
+=== RUN   TestShardBul
+--- PASS: TestShardBul (0.00s)
+=== RUN   TestShardHaritasiDengesi
+    shard_test.go:39: 2 düğüm: map[1:10000 2:10000]
+    shard_test.go:39: 3 düğüm: map[1:6661 2:6660 3:6679]
+    shard_test.go:39: 4 düğüm: map[1:4991 2:4991 3:5009 4:5009]
+    shard_test.go:39: 5 düğüm: map[1:3989 2:3989 3:4008 4:4007 5:4007]
+    shard_test.go:39: 6 düğüm: map[1:3321 2:3321 3:3340 4:3340 5:3339 6:3339]
+    shard_test.go:39: 7 düğüm: map[1:2822 2:2823 3:2839 4:2839 5:2839 6:3005 7:2833]
+    shard_test.go:39: 8 düğüm: map[1:2490 2:2490 3:2505 4:2505 5:2505 6:2505 7:2499 8:2501]
+    shard_test.go:39: 9 düğüm: map[1:2158 2:2158 3:2171 4:2171 5:2171 6:2338 7:2333 8:2334 9:2166]
+    shard_test.go:39: 10 düğüm: map[1:1992 2:1992 3:2004 4:2004 5:2004 6:2004 7:1999 8:2001 9:1999 10:2001]
+--- PASS: TestShardHaritasiDengesi (0.02s)
+=== RUN   TestShardDugumKatilinca
+--- PASS: TestShardDugumKatilinca (0.00s)
+=== RUN   TestYerlesimDugumOlunce
+2026/12/26 13:31:55 dugum-1 kümeye katıldı (127.0.0.1:33591)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 1, toplam: 1} [
+	Üye 127.0.0.1:33591       dugum-1   CANLI
+]
+2026/12/26 13:31:55 dugum-2 kümeye katıldı (127.0.0.1:34007)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 2, toplam: 2} [
+	Üye 127.0.0.1:33591       dugum-1   CANLI
+	Üye 127.0.0.1:34007       dugum-2   CANLI
+]
+2026/12/26 13:31:55 dugum-3 kümeye katıldı (127.0.0.1:41775)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 3, toplam: 3} [
+	Üye 127.0.0.1:33591       dugum-1   CANLI
+	Üye 127.0.0.1:34007       dugum-2   CANLI
+	Üye 127.0.0.1:41775       dugum-3   CANLI
+]
+2026/12/26 13:31:55 dugum-4 kümeye katıldı (127.0.0.1:39673)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 4, toplam: 4} [
+	Üye 127.0.0.1:33591       dugum-1   CANLI
+	Üye 127.0.0.1:34007       dugum-2   CANLI
+	Üye 127.0.0.1:41775       dugum-3   CANLI
+	Üye 127.0.0.1:39673       dugum-4   CANLI
+]
+2026/12/26 13:31:55 dugum-5 kümeye katıldı (127.0.0.1:32859)
+2026/12/26 13:31:55
+
+Üyeler {canlı: 5, toplam: 5} [
+	Üye 127.0.0.1:33591       dugum-1   CANLI
+	Üye 127.0.0.1:34007       dugum-2   CANLI
+	Üye 127.0.0.1:41775       dugum-3   CANLI
+	Üye 127.0.0.1:39673       dugum-4   CANLI
+	Üye 127.0.0.1:32859       dugum-5   CANLI
+]
+2026/12/26 13:31:57 id 301 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 304 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 307 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 310 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 313 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 316 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 318 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 319 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 321 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 322 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 324 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 325 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 327 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 328 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 330 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 331 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 332 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 333 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 334 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 335 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 336 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 337 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 338 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 339 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 361 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 364 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 367 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 370 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 373 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 376 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 378 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 379 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 381 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 382 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 384 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 385 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 387 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 388 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 390 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 391 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 392 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 393 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 394 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 395 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 396 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 397 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 398 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+2026/12/26 13:31:57 id 399 dugum-3'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:41775: connect: connection refused"
+--- PASS: TestYerlesimDugumOlunce (1.63s)
+=== RUN   TestYerlesimAyniAndaAyniID
+2026/12/26 13:31:57 dugum-1 kümeye katıldı (127.0.0.1:36119)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 1, toplam: 1} [
+	Üye 127.0.0.1:36119       dugum-1   CANLI
+]
+2026/12/26 13:31:57 dugum-2 kümeye katıldı (127.0.0.1:43103)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 2, toplam: 2} [
+	Üye 127.0.0.1:36119       dugum-1   CANLI
+	Üye 127.0.0.1:43103       dugum-2   CANLI
+]
+2026/12/26 13:31:57 dugum-3 kümeye katıldı (127.0.0.1:37069)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 3, toplam: 3} [
+	Üye 127.0.0.1:36119       dugum-1   CANLI
+	Üye 127.0.0.1:43103       dugum-2   CANLI
+	Üye 127.0.0.1:37069       dugum-3   CANLI
+]
+--- PASS: TestYerlesimAyniAndaAyniID (0.00s)
+=== RUN   TestYerlesimHatalar
+2026/12/26 13:31:57 dugum-1 kümeye katıldı (127.0.0.1:33971)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 1, toplam: 1} [
+	Üye 127.0.0.1:33971       dugum-1   CANLI
+]
+2026/12/26 13:31:57 dugum-2 kümeye katıldı (127.0.0.1:36941)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 2, toplam: 2} [
+	Üye 127.0.0.1:33971       dugum-1   CANLI
+	Üye 127.0.0.1:36941       dugum-2   CANLI
+]
+2026/12/26 13:31:57 id 2 dugum-1'ye yazılamadı: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:33971: connect: connection refused"
+--- PASS: TestYerlesimHatalar (0.01s)
+=== RUN   TestYerlesimDonmusDugum
+2026/12/26 13:31:57 dugum-1 kümeye katıldı (127.0.0.1:34799)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 1, toplam: 1} [
+	Üye 127.0.0.1:34799       dugum-1   CANLI
+]
+2026/12/26 13:31:57 dugum-2 kümeye katıldı (127.0.0.1:37255)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 2, toplam: 2} [
+	Üye 127.0.0.1:34799       dugum-1   CANLI
+	Üye 127.0.0.1:37255       dugum-2   CANLI
+]
+2026/12/26 13:31:57 dugum-3 kümeye katıldı (127.0.0.1:39915)
+2026/12/26 13:31:57
+
+Üyeler {canlı: 3, toplam: 3} [
+	Üye 127.0.0.1:34799       dugum-1   CANLI
+	Üye 127.0.0.1:37255       dugum-2   CANLI
+	Üye 127.0.0.1:39915       dugum-3   CANLI
+]
+--- PASS: TestYerlesimDonmusDugum (2.06s)
+PASS
+ok  	vektordeposu/koordinator	3.786s

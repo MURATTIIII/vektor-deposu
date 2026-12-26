@@ -1,0 +1,14 @@
+=== RUN   TestSure
+=== RUN   TestSure/tur1
+    m3_test.go:120: 1000 OK, 0 kesilen bağlantı, 18.699 sn
+=== RUN   TestSure/tur2
+    m3_test.go:120: 1000 OK, 0 kesilen bağlantı, 18.116 sn
+=== RUN   TestSure/tur3
+    m3_test.go:120: 1000 OK, 0 kesilen bağlantı, 10.874 sn
+=== NAME  TestSure
+    m3_test.go:146: İzlemesiz 1000 ADD + 100 ASK 10 (sn) | 18.805 | 18.211 | 10.965 | 15.994
+--- PASS: TestSure (55.26s)
+    --- PASS: TestSure/tur1 (21.08s)
+    --- PASS: TestSure/tur2 (21.09s)
+    --- PASS: TestSure/tur3 (13.09s)
+PASS

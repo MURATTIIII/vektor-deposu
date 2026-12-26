@@ -1,0 +1,15 @@
+=== RUN   TestT2
+    senaryo_test.go:28: 10000 OK, 0 kesilen bağlantı, 62.562 sn
+    senaryo_test.go:31: T1 STATS
+        DUGUM 1 127.0.0.1:37369 CANLI 4004
+        DUGUM 2 127.0.0.1:35531 CANLI 4004
+        DUGUM 3 127.0.0.1:36505 CANLI 3992
+        DUGUM 4 127.0.0.1:46497 CANLI 3998
+        DUGUM 5 127.0.0.1:44285 CANLI 4002
+        TOPLAM 10000
+    senaryo_test.go:37: T1 GECTI | ortalama=4000, izin verilen aralık [3200,4800]
+    senaryo_test.go:66: SIGKILL doğrulandı: dugum, sıra=3, pid=42
+    senaryo_test.go:48: GET 10000/10000 tam metin doğru
+    senaryo_test.go:60: 20/20 ASK 10 aynı (sıra, id, skor, metin). Başlık 5/5 → 4/4.
+--- PASS: TestT2 (74.13s)
+PASS

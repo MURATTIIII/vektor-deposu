@@ -1,0 +1,220 @@
+Gezgin şarkıcı köprünün altında ne sakladı?
+1008421 0.7632 Gezgin şarkıcı 67. gün köprünün altında üç altın sakladı.
+1002773 0.7059 Gezgin şarkıcı 169. gün köprünün altında yeşil bir şal sakladı.
+1005249 0.7059 Gezgin şarkıcı 273. gün köprünün altında yeşil bir şal sakladı.
+1007210 0.7059 Gezgin şarkıcı 327. gün köprünün altında eski bir harita sakladı.
+1001945 0.7028 Gezgin şarkıcı 19. gün köprünün altında eski bir harita sakladı.
+1007344 0.7007 Gezgin şarkıcı 42. gün köprünün altında bakır bir kazan sakladı.
+1006760 0.6994 Gezgin şarkıcı 87. gün köprünün altında kırık bir kılıç sakladı.
+1004637 0.6974 Gezgin şarkıcı 260. gün köprünün altında bakır bir kazan sakladı.
+1006298 0.6974 Gezgin şarkıcı 86. gün köprünün altında kırmızı bir at sakladı.
+1003228 0.6956 Gezgin şarkıcı 102. gün köprünün altında bakır bir kazan sakladı.
+Yaşlı değirmenci nehrin kıyısında ne hediye etti?
+1001882 0.7468 Yaşlı değirmenci 42. gün nehrin kıyısında üç altın hediye etti.
+1001760 0.7412 Yaşlı değirmenci 280. gün nehrin kıyısında üç altın hediye etti.
+1004565 0.7412 Yaşlı değirmenci 355. gün nehrin kıyısında üç altın hediye etti.
+1008698 0.7410 Yaşlı değirmenci 63. gün nehrin kıyısında üç altın hediye etti.
+1000147 0.7295 Yaşlı değirmenci 26. gün nehrin kıyısında üç altın hediye etti.
+1008666 0.7249 Yaşlı değirmenci 131. gün nehrin kıyısında eski bir harita hediye etti.
+1009583 0.7162 Yaşlı değirmenci 341. gün nehrin kıyısında mühürlü bir mektup hediye etti.
+1004098 0.7146 Yaşlı değirmenci 317. gün nehrin kıyısında bakır bir kazan hediye etti.
+1001326 0.7114 Yaşlı değirmenci 96. gün nehrin kıyısında bir torba buğday hediye etti.
+1004044 0.7114 Yaşlı değirmenci 19. gün nehrin kıyısında bir torba buğday hediye etti.
+Genç çoban han avlusunda ne çaldı?
+1003468 0.6885 Genç çoban 208. gün han avlusunda eski bir harita çaldı.
+1005054 0.6885 Genç çoban 336. gün han avlusunda eski bir harita çaldı.
+1007634 0.6784 Genç çoban 242. gün han avlusunda bakır bir kazan çaldı.
+1007904 0.6682 Genç çoban 35. gün han avlusunda kırmızı bir at çaldı.
+1006947 0.6670 Genç çoban 359. gün han avlusunda bakır bir kazan çaldı.
+1001010 0.6509 Genç çoban 38. gün han avlusunda gümüş bir yüzük çaldı.
+1009737 0.6402 Genç çoban 5. gün han avlusunda bir kafes güvercin çaldı.
+1001477 0.6351 Genç çoban 137. gün han avlusunda üç altın onardı.
+1000217 0.6293 Genç çoban 353. gün han avlusunda mühürlü bir mektup çaldı.
+1007228 0.6240 Genç çoban 105. gün han avlusunda üç altın onardı.
+Gezgin şarkıcı nehrin kıyısında ne kaybetti?
+1000305 0.7332 Gezgin şarkıcı 88. gün nehrin kıyısında üç altın kaybetti.
+1001470 0.7314 Gezgin şarkıcı 250. gün nehrin kıyısında kırık bir kılıç kaybetti.
+1007259 0.7314 Gezgin şarkıcı 3. gün nehrin kıyısında kırık bir kılıç kaybetti.
+1003653 0.7246 Gezgin şarkıcı 195. gün nehrin kıyısında bakır bir kazan kaybetti.
+1005038 0.7202 Gezgin şarkıcı 245. gün nehrin kıyısında bir kafes güvercin kaybetti.
+1002457 0.7194 Gezgin şarkıcı 65. gün nehrin kıyısında gümüş bir yüzük kaybetti.
+1008853 0.7176 Gezgin şarkıcı 203. gün nehrin kıyısında eski bir harita kaybetti.
+1003062 0.7161 Gezgin şarkıcı 62. gün nehrin kıyısında yeşil bir şal kaybetti.
+1006999 0.7118 Gezgin şarkıcı 284. gün nehrin kıyısında bir kafes güvercin kaybetti.
+1008797 0.7045 Gezgin şarkıcı 256. gün nehrin kıyısında bir kafes güvercin kaybetti.
+Demirci pazar yerinde ne taşıdı?
+1009149 0.6130 Demirci 66. gün pazar yerinde üç altın taşıdı.
+1006725 0.6061 Demirci 177. gün pazar yerinde üç altın taşıdı.
+1009430 0.6061 Demirci 329. gün pazar yerinde üç altın taşıdı.
+1000189 0.6014 Demirci 246. gün pazar yerinde kırık bir kılıç taşıdı.
+1006389 0.6014 Demirci 156. gün pazar yerinde kırık bir kılıç taşıdı.
+1009711 0.6014 Demirci 323. gün pazar yerinde kırık bir kılıç taşıdı.
+1006922 0.5883 Demirci 339. gün pazar yerinde yeşil bir şal taşıdı.
+1008944 0.5869 Demirci 211. gün pazar yerinde yeşil bir şal taşıdı.
+1007545 0.5693 Demirci 341. gün pazar yerinde kırmızı bir at taşıdı.
+1003183 0.5613 Demirci 50. gün pazar yerinde kırmızı bir at taşıdı.
+Genç çoban nehrin kıyısında ne buldu?
+1006356 0.7091 Genç çoban 26. gün nehrin kıyısında üç altın buldu.
+1003613 0.7020 Genç çoban 123. gün nehrin kıyısında üç altın buldu.
+1006712 0.6909 Genç çoban 121. gün nehrin kıyısında eski bir harita buldu.
+1006708 0.6787 Genç çoban 32. gün nehrin kıyısında kırmızı bir at buldu.
+1009522 0.6728 Genç çoban 69. gün nehrin kıyısında gümüş bir yüzük buldu.
+1000244 0.6711 Genç çoban 230. gün nehrin kıyısında bir torba buğday buldu.
+1003303 0.6561 Genç çoban 155. gün nehrin kıyısında kırık bir kılıç buldu.
+1002502 0.6518 Genç çoban 68. gün nehrin kıyısında yeşil bir şal buldu.
+1004153 0.6508 Genç çoban 208. gün nehrin kıyısında bir torba buğday buldu.
+1007079 0.6508 Genç çoban 235. gün nehrin kıyısında bir torba buğday buldu.
+Gezgin şarkıcı eski kulede ne onardı?
+1004088 0.6456 Gezgin şarkıcı 161. gün eski kulede eski bir harita onardı.
+1006822 0.6396 Gezgin şarkıcı 93. gün eski kulede eski bir harita onardı.
+1002984 0.6159 Gezgin şarkıcı 13. gün eski kulede yeşil bir şal onardı.
+1003381 0.6103 Gezgin şarkıcı 292. gün eski kulede kırık bir kılıç onardı.
+1002390 0.5794 Gezgin şarkıcı 223. gün eski kulede mühürlü bir mektup onardı.
+1005550 0.5779 Gezgin şarkıcı 111. gün eski kulede kırmızı bir at onardı.
+1003116 0.5720 Gezgin şarkıcı 78. gün eski kulede kırmızı bir at onardı.
+1004613 0.5633 Gezgin şarkıcı 213. gün eski kulede eski bir harita taşıdı.
+1003249 0.5606 Gezgin şarkıcı 244. gün eski kulede gümüş bir yüzük onardı.
+1006338 0.5552 Gezgin şarkıcı 82. gün eski kulede eski bir harita taşıdı.
+Kraliçenin elçisi ormanın içinde ne hediye etti?
+1008772 0.7645 Kraliçenin elçisi 205. gün ormanın içinde üç altın hediye etti.
+1001504 0.7645 Kraliçenin elçisi 46. gün ormanın içinde üç altın hediye etti.
+1002425 0.7151 Kraliçenin elçisi 244. gün ormanın içinde gümüş bir yüzük hediye etti.
+1005003 0.7151 Kraliçenin elçisi 184. gün ormanın içinde gümüş bir yüzük hediye etti.
+1009172 0.7151 Kraliçenin elçisi 52. gün ormanın içinde bir kafes güvercin hediye etti.
+1007956 0.6395 Kraliçenin elçisi 153. gün ormanın içinde üç altın kaybetti.
+1007525 0.6299 Kraliçenin elçisi 2. gün eski kulede kırık bir kılıç hediye etti.
+1004156 0.6294 Kraliçenin elçisi 288. gün ormanın içinde üç altın kaybetti.
+1007764 0.6245 Kraliçenin elçisi 177. gün ormanın içinde eski bir harita taşıdı.
+1006568 0.6225 Kraliçenin elçisi 117. gün ormanın içinde eski bir harita kaybetti.
+Demirci kervansarayda ne sattı?
+1006697 0.5897 Demirci 42. gün kervansarayda bakır bir kazan sattı.
+1004774 0.5750 Demirci 61. gün kervansarayda kırık bir kılıç sattı.
+1004916 0.5688 Demirci 303. gün kervansarayda yeşil bir şal sattı.
+1008370 0.5688 Demirci 124. gün kervansarayda bakır bir kazan sattı.
+1008121 0.5629 Demirci 78. gün kervansarayda bakır bir kazan sattı.
+1002277 0.5599 Demirci 69. gün kervansarayda eski bir harita sattı.
+1006005 0.5571 Demirci 258. gün kervansarayda bakır bir kazan sattı.
+1006310 0.5571 Demirci 338. gün kervansarayda bakır bir kazan sattı.
+1008232 0.5476 Demirci 68. gün kervansarayda eski bir harita sattı.
+1008730 0.5461 Demirci 308. gün kervansarayda kırık bir kılıç sattı.
+Genç çoban köprünün altında ne sakladı?
+1006845 0.7656 Genç çoban 212. gün köprünün altında üç altın sakladı.
+1009072 0.7273 Genç çoban 66. gün köprünün altında bakır bir kazan sakladı.
+1009822 0.7176 Genç çoban 57. gün köprünün altında kırmızı bir at sakladı.
+1001313 0.7150 Genç çoban 312. gün köprünün altında yeşil bir şal sakladı.
+1006814 0.7118 Genç çoban 96. gün köprünün altında yeşil bir şal sakladı.
+1006066 0.7061 Genç çoban 74. gün köprünün altında kırmızı bir at sakladı.
+1001199 0.6899 Genç çoban 58. gün köprünün altında kırık bir kılıç sakladı.
+1002006 0.6887 Genç çoban 350. gün köprünün altında bir torba buğday sakladı.
+1002758 0.6796 Genç çoban 63. gün köprünün altında gümüş bir yüzük sakladı.
+1006971 0.6794 Genç çoban 160. gün köprünün altında bir torba buğday sakladı.
+Kayıkçı limanda ne taşıdı?
+1001812 0.5727 Kayıkçı 86. gün limanda üç altın taşıdı.
+1001924 0.5653 Kayıkçı 291. gün limanda üç altın taşıdı.
+1000870 0.5494 Kayıkçı 283. gün limanda bakır bir kazan taşıdı.
+1002103 0.5494 Kayıkçı 80. gün limanda kırmızı bir at taşıdı.
+1002634 0.5494 Kayıkçı 200. gün limanda kırık bir kılıç taşıdı.
+1001206 0.5435 Kayıkçı 204. gün limanda kırmızı bir at taşıdı.
+1009407 0.5435 Kayıkçı 164. gün limanda kırmızı bir at taşıdı.
+1001710 0.5378 Kayıkçı 359. gün limanda bakır bir kazan taşıdı.
+1003693 0.5323 Kayıkçı 259. gün limanda kırmızı bir at taşıdı.
+1007080 0.5218 Kayıkçı 313. gün limanda mühürlü bir mektup taşıdı.
+Kuzeyli tüccar limanda ne sakladı?
+1006873 0.6188 Kuzeyli tüccar 49. gün limanda eski bir harita sakladı.
+1008289 0.6130 Kuzeyli tüccar 45. gün limanda üç altın sakladı.
+1003696 0.6129 Kuzeyli tüccar 279. gün limanda eski bir harita sakladı.
+1009024 0.6129 Kuzeyli tüccar 154. gün limanda eski bir harita sakladı.
+1006309 0.6071 Kuzeyli tüccar 89. gün limanda gümüş bir yüzük sakladı.
+1003588 0.6014 Kuzeyli tüccar 196. gün limanda gümüş bir yüzük sakladı.
+1005791 0.6014 Kuzeyli tüccar 365. gün limanda gümüş bir yüzük sakladı.
+1006053 0.5984 Kuzeyli tüccar 85. gün limanda kırık bir kılıç sakladı.
+1005398 0.5669 Kuzeyli tüccar 95. gün limanda bir kafes güvercin sakladı.
+1005613 0.5669 Kuzeyli tüccar 64. gün limanda bir kafes güvercin sakladı.
+Küçük kız limanda ne sattı?
+1007046 0.6024 Küçük kız 51. gün limanda kırık bir kılıç sattı.
+1000697 0.5871 Küçük kız 344. gün limanda kırmızı bir at sattı.
+1005444 0.5871 Küçük kız 201. gün limanda kırmızı bir at sattı.
+1003774 0.5870 Küçük kız 22. gün limanda üç altın sattı.
+1000191 0.5863 Küçük kız 355. gün limanda kırık bir kılıç sattı.
+1001982 0.5863 Küçük kız 117. gün limanda kırık bir kılıç sattı.
+1008409 0.5816 Küçük kız 251. gün limanda gümüş bir yüzük sattı.
+1001801 0.5711 Küçük kız 58. gün limanda üç altın sattı.
+1009854 0.5334 Küçük kız 129. gün limanda bakır bir kazan sattı.
+1004935 0.5120 Küçük kız 74. gün limanda bir kafes güvercin sattı.
+Gezgin şarkıcı han avlusunda ne çaldı?
+1003859 0.6812 Gezgin şarkıcı 147. gün han avlusunda kırık bir kılıç çaldı.
+1009747 0.6773 Gezgin şarkıcı 174. gün han avlusunda kırmızı bir at çaldı.
+1009376 0.6736 Gezgin şarkıcı 26. gün han avlusunda kırmızı bir at çaldı.
+1002468 0.6681 Gezgin şarkıcı 328. gün han avlusunda kırmızı bir at çaldı.
+1004418 0.6681 Gezgin şarkıcı 53. gün han avlusunda gümüş bir yüzük çaldı.
+1000208 0.6662 Gezgin şarkıcı 186. gün han avlusunda bir kafes güvercin çaldı.
+1008834 0.6574 Gezgin şarkıcı 191. gün han avlusunda mühürlü bir mektup çaldı.
+1000431 0.6550 Gezgin şarkıcı 301. gün han avlusunda bakır bir kazan çaldı.
+1006071 0.6550 Gezgin şarkıcı 8. gün han avlusunda bakır bir kazan çaldı.
+1004778 0.6485 Gezgin şarkıcı 76. gün han avlusunda üç altın buldu.
+Küçük kız nehrin kıyısında ne hediye etti?
+1006407 0.7293 Küçük kız 282. gün nehrin kıyısında bakır bir kazan hediye etti.
+1009330 0.7270 Küçük kız 285. gün nehrin kıyısında kırmızı bir at hediye etti.
+1004659 0.7231 Küçük kız 171. gün nehrin kıyısında bakır bir kazan hediye etti.
+1003818 0.7206 Küçük kız 44. gün nehrin kıyısında gümüş bir yüzük hediye etti.
+1006460 0.7206 Küçük kız 349. gün nehrin kıyısında kırmızı bir at hediye etti.
+1001647 0.7142 Küçük kız 271. gün nehrin kıyısında bir torba buğday hediye etti.
+1001902 0.7127 Küçük kız 318. gün nehrin kıyısında bakır bir kazan hediye etti.
+1002136 0.7063 Küçük kız 158. gün nehrin kıyısında yeşil bir şal hediye etti.
+1005451 0.7027 Küçük kız 15. gün nehrin kıyısında bir torba buğday hediye etti.
+1001129 0.6961 Küçük kız 112. gün nehrin kıyısında eski bir harita hediye etti.
+Genç çoban han avlusunda ne onardı?
+1007228 0.7106 Genç çoban 105. gün han avlusunda üç altın onardı.
+1009763 0.7096 Genç çoban 35. gün han avlusunda bakır bir kazan onardı.
+1009727 0.7038 Genç çoban 44. gün han avlusunda üç altın onardı.
+1001477 0.6973 Genç çoban 137. gün han avlusunda üç altın onardı.
+1006413 0.6939 Genç çoban 280. gün han avlusunda kırmızı bir at onardı.
+1005767 0.6879 Genç çoban 88. gün han avlusunda kırmızı bir at onardı.
+1002597 0.6859 Genç çoban 307. gün han avlusunda kırık bir kılıç onardı.
+1008011 0.6753 Genç çoban 106. gün han avlusunda kırık bir kılıç onardı.
+1001790 0.6633 Genç çoban 3. gün han avlusunda mühürlü bir mektup onardı.
+1009830 0.6633 Genç çoban 331. gün han avlusunda mühürlü bir mektup onardı.
+Genç çoban köprünün altında ne hediye etti?
+1005715 0.7866 Genç çoban 163. gün köprünün altında üç altın hediye etti.
+1000763 0.7588 Genç çoban 200. gün köprünün altında bakır bir kazan hediye etti.
+1002865 0.7538 Genç çoban 33. gün köprünün altında bakır bir kazan hediye etti.
+1000933 0.7524 Genç çoban 7. gün köprünün altında kırık bir kılıç hediye etti.
+1002344 0.7489 Genç çoban 338. gün köprünün altında bakır bir kazan hediye etti.
+1004059 0.7489 Genç çoban 254. gün köprünün altında bakır bir kazan hediye etti.
+1006918 0.7489 Genç çoban 123. gün köprünün altında bakır bir kazan hediye etti.
+1001040 0.7449 Genç çoban 250. gün köprünün altında kırmızı bir at hediye etti.
+1002653 0.7423 Genç çoban 313. gün köprünün altında eski bir harita hediye etti.
+1005575 0.7423 Genç çoban 148. gün köprünün altında eski bir harita hediye etti.
+Kraliçenin elçisi köprünün altında ne hediye etti?
+1001719 0.7818 Kraliçenin elçisi 17. gün köprünün altında kırmızı bir at hediye etti.
+1002221 0.7674 Kraliçenin elçisi 275. gün köprünün altında kırık bir kılıç hediye etti.
+1002226 0.7674 Kraliçenin elçisi 138. gün köprünün altında kırık bir kılıç hediye etti.
+1004677 0.7674 Kraliçenin elçisi 168. gün köprünün altında kırık bir kılıç hediye etti.
+1008759 0.7582 Kraliçenin elçisi 116. gün köprünün altında eski bir harita hediye etti.
+1003889 0.7572 Kraliçenin elçisi 149. gün köprünün altında kırmızı bir at hediye etti.
+1005366 0.7481 Kraliçenin elçisi 209. gün köprünün altında kırmızı bir at hediye etti.
+1007248 0.7481 Kraliçenin elçisi 9. gün köprünün altında mühürlü bir mektup hediye etti.
+1000965 0.7436 Kraliçenin elçisi 110. gün köprünün altında gümüş bir yüzük hediye etti.
+1002625 0.7436 Kraliçenin elçisi 340. gün köprünün altında gümüş bir yüzük hediye etti.
+Demirci bağ evinde ne onardı?
+1004083 0.5963 Demirci 301. gün bağ evinde eski bir harita onardı.
+1002641 0.5935 Demirci 43. gün bağ evinde üç altın onardı.
+1008786 0.5835 Demirci 358. gün bağ evinde eski bir harita onardı.
+1001931 0.5729 Demirci 299. gün bağ evinde üç altın onardı.
+1003601 0.5729 Demirci 310. gün bağ evinde üç altın onardı.
+1002621 0.5657 Demirci 92. gün bağ evinde bakır bir kazan onardı.
+1002848 0.5494 Demirci 298. gün bağ evinde bakır bir kazan onardı.
+1003392 0.5394 Demirci 54. gün bağ evinde bir kafes güvercin onardı.
+1004299 0.5345 Demirci 320. gün bağ evinde bir kafes güvercin onardı.
+1002314 0.5196 Demirci 3. gün bağ evinde bir torba buğday onardı.
+Yaşlı değirmenci han avlusunda ne sakladı?
+1003246 0.7055 Yaşlı değirmenci 342. gün han avlusunda eski bir harita sakladı.
+1007037 0.7055 Yaşlı değirmenci 191. gün han avlusunda eski bir harita sakladı.
+1003844 0.7055 Yaşlı değirmenci 137. gün han avlusunda bakır bir kazan sakladı.
+1000094 0.7028 Yaşlı değirmenci 344. gün han avlusunda eski bir harita sakladı.
+1004187 0.7008 Yaşlı değirmenci 91. gün han avlusunda bir kafes güvercin sakladı.
+1003039 0.6944 Yaşlı değirmenci 164. gün han avlusunda bakır bir kazan sakladı.
+1000930 0.6838 Yaşlı değirmenci 335. gün han avlusunda kırık bir kılıç sakladı.
+1004801 0.6773 Yaşlı değirmenci 169. gün han avlusunda yeşil bir şal sakladı.
+1007244 0.6686 Yaşlı değirmenci 254. gün han avlusunda yeşil bir şal sakladı.
+1006179 0.6409 Yaşlı değirmenci 287. gün han avlusunda bir torba buğday sakladı.

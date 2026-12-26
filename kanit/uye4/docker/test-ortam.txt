@@ -1,0 +1,6 @@
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+go version go1.27.4 linux/amd64
+GOMAXPROCS=4  Docker test imajı=1
+11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz
+Filesystem     Type  1K-blocks    Used Available Use% Mounted on
+/dev/sdd       ext4 1055762868 3564632 998494764   1% /vd-veri

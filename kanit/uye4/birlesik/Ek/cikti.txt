@@ -1,0 +1,9 @@
+=== RUN   TestEk
+    ek_test.go:45: 32 istemci: map[ERROR VAR:31 OK:1]
+    ek_test.go:81: Katalog dışı kayıt GET ve ASK sonuçlarında yok.
+    ek_test.go:82: SIGKILL doğrulandı: dugum, sıra=2, pid=31
+    ek_test.go:97: İlk 102 aday katalog dışı, sonraki sayfada geçerli kayıt bulundu.
+    ek_test.go:98: SIGKILL doğrulandı: dugum, sıra=1, pid=30
+    ek_test.go:101: Eksik kopya, son kopya ve tüm kopyaların kapalı olması doğrulandı.
+--- PASS: TestEk (13.58s)
+PASS
