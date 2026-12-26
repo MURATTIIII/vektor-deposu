@@ -527,6 +527,76 @@ protoc --go_out=. --go_opt=module=vektordeposu --go-grpc_out=. --go-grpc_opt=mod
 
 Değişikliğin gerekçesi README'nize yazılmalıdır.
 
+## Üye 1 — Düğümde diske yazma ve kurtarma (`DiskDepo`)
+
+Benim kısmım `dugum/disk.go` içindeki `AcDiskDepo`, `Kaydet`, `Getir`, `Sayi`, `Kapat` ve açılıştaki kurtarma (`kurtar`). `Ara` Üye 2'nindir. Testler `dugum/disk_kurtarma_test.go`, ölçüm `dugum/disk_m2_test.go`, kill -9 deneyi `cmd/kurtarma-deneyi` ve `scripts/dugum-kurtarma.sh` içinde.
+
+### Kaydet
+
+1. Kayıt `metin.dat` sonuna eklenir (`O_APPEND`), ardından `fsync`.
+2. Vektör kaydı `vektor.dat` sonuna eklenir, ardından `fsync`.
+3. Ancak bundan sonra id → ofset haritasına eklenir ve `nil` döner. Koordinatör bu `nil`'i onay sayar.
+
+Metin önce yazılır, çünkü kurtarma `metin.dat`'ı esas alıp vektörleri ona göre eşler. Her dosya ayrı `fsync` edilir, çünkü çekirdek sayfa önbelleğindeki sayfaları diske sırasız yazabilir. Harita en son güncellenir, böylece `Getir` ve `Ara` yarım bir kaydı hiç görmez.
+
+Bir `write` ya da `fsync` hata verirse iki dosya da yazma öncesindeki boyuta geri kesilir. Böylece dosyanın ortasında yarım kayıt kalmaz.
+
+Aynı id ikinci kez gelirse diskteki metin gelen metinle karşılaştırılır. Metin aynıysa bu koordinatörün tekrar denemesidir ve yazmadan `nil` döner. Metin farklıysa bu id yarım kalmış eski bir ADD'den kalmıştır. Bu durumda `nil` dönseydik koordinatör yeni metin için OK verirdi ama bu düğümde eski metin dururdu. Bu yüzden hata döner ve koordinatör başka bir düğüm dener.
+
+### Açılışta kurtarma
+
+1. `metin.dat` baştan okunur. Metin dosyaya sığmayan ya da CRC'si tutmayan ilk kayıtta durulur.
+2. `vektor.dat` içindeki tam kayıt sayısı `boyut / 1544` ile bulunur.
+3. Ortak önek bulunur: i'nci vektörün id'si i'nci metninkiyle aynı olmalıdır.
+4. İki dosyada da önekten sonra kalan kısım `ftruncate` ile kesilir ve `fsync` yapılır.
+5. Haritaya yalnızca ortak önekteki kayıtlar girer.
+
+Metni yazılmış ama vektörü yazılmamış bir kayıt atılır. O kayıt için OK verilmemişti, yani atmak bir sözü bozmaz. Saklasaydık idempotent kontrol yüzünden vektörü hiç yazılmazdı ve iki dosyanın sırası kayardı.
+
+### T3 (düğüm tarafı) sonuçları
+
+**Birim testleri.** Çökme anı dosyalara elle bayt eklenerek üretilir: yarım metin başlığı, bozuk CRC, vektörü olmayan metin, 1544'ün katı olmayan `vektor.dat`, kurtarma sonrası aynı id ve aynı id farklı metin.
+
+```sh
+CGO_ENABLED=1 go test -race -run Kurtarma -v ./dugum/
+```
+
+7 testin 7'si geçti.
+
+**Gerçek kill -9.** `scripts/dugum-kurtarma.sh`, `kurtarma-deneyi`ni yazma modunda başlatır. Program her `Kaydet` `nil` döndükten sonra id'yi ekrana basar. Rastgele 0,1–0,9 saniye sonra `kill -9` gönderilir. Ardından depo açılır ve ekrana basılmış her id `Getir` ile kontrol edilir. Bu 10 tur tekrarlanır.
+
+| Tur | Sonuç | OK alıp bulunamayan |
+|---|---|---|
+| 10 | 10 GEÇTİ | 0 |
+
+Son turda 376 id OK almıştı, depoda 383 kayıt vardı. Aradaki 7 kayıt diske yazılmış ama id'si ekrana basılamadan süreç öldürülmüştü. `vektor.dat` 591.352 bayttı, yani tam 383 × 1544.
+
+**Docker.** `DEPO=disk`, `sahte-embedder`, `KOPYA=2`, `YERLESIM=shard` ve 5 düğümle 3.000 ADD gönderildi. Yük sürerken `docker kill -s KILL vektor-deposu-dugum-3` ile düğüm öldürüldü, sonra `docker start` ile yeniden başlatıldı.
+
+- 3.000 ADD → 3.000 OK, 0 ERROR.
+- Yeniden başlatmadan sonra düğümlerin toplamı 6.000 (3.000 × 2).
+- OK alan 3.000 id'nin 3.000'i `GET` ile doğru okundu.
+- `dugum-3`'te `vektor.dat` 127 kayıt, `metin.dat` 4.953 bayt (127 × 39). Açılışta vektörü yazılmamış son metin kaydı kesildi.
+
+### M2 — fsync ile ve fsync olmadan saniyedeki Kaydet sayısı
+
+```sh
+M2=1 go test -run TestM2 -v ./dugum/
+```
+
+Her mod 3 kez, 2'şer saniye çalıştırıldı. Her tekrarda boş bir klasörde yeni bir depo açıldı. `fsync`'siz mod yalnızca bu test içindir: `olcumFsyncYok` alanı küçük harfle başladığı için paket dışından değiştirilemez ve düğüm programı her zaman `fsync` yapar.
+
+Makine: AMD Ryzen 5 7640HS (12 çekirdek), WSL2'ye ayrılmış 7,4 GB RAM, Ubuntu 24.04.2 LTS (çekirdek 5.15.167.4-microsoft-standard-WSL2), ext4 WSL2 sanal diski, fiziksel disk SK hynix PC801 (NVMe SSD), Go 1.27.4. Docker kullanılmadı, test doğrudan WSL2'de çalıştı.
+
+| Mod | 1. tekrar | 2. tekrar | 3. tekrar | Ortalama | Kayıt başına |
+|---|---:|---:|---:|---:|---:|
+| fsync ile | 240 | 232 | 185 | 219 Kaydet/sn | ~4,6 ms |
+| fsync olmadan | 60.912 | 67.913 | 70.317 | 66.381 Kaydet/sn | ~15 µs |
+
+`fsync` ile yazma yaklaşık 300 kat yavaş. Kaydet süresinin neredeyse tamamı diskin onayını beklemekle geçiyor. Şablondaki örnek tek `fsync` ile 516/sn ölçmüştü. Bizde her Kaydet iki `fsync` yaptığı için yaklaşık yarısı çıkması beklenen bir sonuç.
+
+`fsync`'siz sürüm kabul edilemez. `write` döndüğünde veri yalnızca çekirdeğin sayfa önbelleğindedir. `kill -9` sadece süreci öldürür ve önbellek yaşamaya devam ettiği için `fsync`'siz sürüm kill -9 testini büyük ihtimalle geçerdi. Ama elektrik kesilirse ya da makine veya VM çökerse RAM silinir ve OK verilmiş kayıtlar kaybolur. Çekirdek sayfaları sırasız yazabildiği için vektörün diske inip metnin inmediği bir durum da oluşabilir. "OK bir sözdür" kuralı bu yüzden her Kaydet'te `fsync` gerektiriyor. Bu ölçümü hızlandırmanın doğru yolu `fsync`'i kaldırmak değil, birden çok kaydı tek `fsync` ile yazmaktır (grup commit). Biz bunu yapmadık.
+
 ## Üye 2 — Vektör araması ve T5
 
 Test verisini yeni bir klasöre üretmek için:
