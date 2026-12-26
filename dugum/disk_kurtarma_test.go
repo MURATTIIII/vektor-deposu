@@ -220,3 +220,27 @@ func TestKurtarmaSonrasiIdempotent(t *testing.T) {
 		t.Fatalf("aynı id tekrar yazıldı: %d → %d bayt", once, got)
 	}
 }
+
+// Yarım kalmış ADD: kayıt diske tam yazıldı ama OK verilmeden süreç öldü.
+// Aynı id farklı metinle gelirse Kaydet nil dönmemeli (yoksa koordinatör
+// yeni metin için OK verir, bu düğümde eski metin kalır).
+func TestKurtarmaSonrasiFarkliMetin(t *testing.T) {
+	klasor := t.TempDir()
+	ornekYaz(t, klasor, []ornek{{7, "elma"}})
+	metinYol := filepath.Join(klasor, "metin.dat")
+	once := boyut(t, metinYol)
+
+	d := ac(t, klasor)
+	if err := d.Kaydet(7, "armut", testVektor(7)); err == nil {
+		t.Fatal("aynı id farklı metinle geldi, Kaydet hata dönmeliydi")
+	}
+	if got := boyut(t, metinYol); got != once {
+		t.Fatalf("farklı metin diske yazıldı: %d → %d bayt", once, got)
+	}
+	getirBekle(t, d, 7, "elma")
+
+	// Aynı metinle gelen tekrar deneme hâlâ başarılı olmalı (idempotent).
+	if err := d.Kaydet(7, "elma", testVektor(7)); err != nil {
+		t.Fatalf("aynı metinle tekrar: %v", err)
+	}
+}
