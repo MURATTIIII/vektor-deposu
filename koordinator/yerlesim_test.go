@@ -52,6 +52,11 @@ func testKumesi(t *testing.T, n int) (*ShardYerlesim, []*grpc.Server, []*dugum.S
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() {
+		if err := y.Kapat(); err != nil {
+			t.Error(err)
+		}
+	})
 	return y, sunucular, dugumler
 }
 
