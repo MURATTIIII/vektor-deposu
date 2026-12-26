@@ -3,9 +3,11 @@ package koordinator
 import (
 	"context" // Context, WithTimeout
 	"errors"  // New
-	"log"     // Printf
-	"sync"    // Mutex
-	"time"    // Second
+	"google.golang.org/grpc/metadata"
+	"log" // Printf
+	"strconv"
+	"sync" // Mutex
+	"time" // Second
 
 	"vektordeposu/kumepb" // KaydetIstek, GetirIstek, AraIstek
 	"vektordeposu/vektor" // Sonuc, EnIyiK
@@ -90,13 +92,19 @@ const (
 // YeniShardYerlesim yerleşimi hazırlar. Harita ayrıca diske yazılmaz: Kume, üye
 // listesini uyeler.txt'den yükler, harita da o listeden yeniden kurulur.
 func YeniShardYerlesim(kume *Kume, kopya int, veri string) (*ShardYerlesim, error) {
-	// TODO (Üye 4): veri klasöründeki katalog.log'u açan katalog buraya gelecek.
-	log.Printf("UYARI: katalog bellekte; koordinatör ölürse kayıtlar unutulur")
+	kat, err := katalogAc(veri, kopya)
+	if err != nil {
+		return nil, err
+	}
+	harita := yeniShardHaritasi(kopya)
+	for _, u := range kume.Uyeler() {
+		harita.dugumEkle(u.ID)
+	}
 	return &ShardYerlesim{
 		kume:       kume,
 		kopya:      kopya,
-		katalog:    YeniBellekKatalog(),
-		harita:     yeniShardHaritasi(kopya),
+		katalog:    kat,
+		harita:     harita,
 		eklenenler: map[uint64]bool{},
 	}, nil
 }
@@ -282,11 +290,32 @@ func (y *ShardYerlesim) ara(ctx context.Context, dugum uint32, v []byte, k int) 
 	}
 	ctx, iptal := context.WithTimeout(ctx, araSuresi)
 	defer iptal()
-	a, err := c.Ara(ctx, &kumepb.AraIstek{Vektor: v, K: uint32(k)})
-	if err != nil {
-		return nil, err
+	// Katalog dışı kayıtlar ilk k sırayı doldurduğunda aynı süre içinde devam et.
+	var sonuc []*kumepb.Sonuc
+	gorulen := make(map[uint64]bool)
+	for atla, n := 0, k; len(sonuc) < k; {
+		sayfa := ctx
+		if atla > 0 {
+			sayfa = metadata.AppendToOutgoingContext(ctx, "ara-atla", strconv.Itoa(atla))
+		}
+		a, err := c.Ara(sayfa, &kumepb.AraIstek{Vektor: v, K: uint32(n)})
+		if err != nil {
+			return nil, err
+		}
+		for _, s := range a.Sonuclar {
+			if !gorulen[s.Id] && y.katalog.icerir(s.Id, dugum) {
+				gorulen[s.Id] = true
+				sonuc = append(sonuc, s)
+			}
+		}
+		if len(a.Sonuclar) < n {
+			break
+		}
+		atla += n
+		n = 100
 	}
-	return a.Sonuclar, nil
+	return sonuc, nil
+
 }
 
 func (y *ShardYerlesim) Toplam() int {

@@ -3,8 +3,10 @@ package dugum
 import (
 	"context" // Context
 	"fmt"     // Sprintf
+	"strconv"
 
-	"google.golang.org/grpc/codes"  // InvalidArgument, Internal
+	"google.golang.org/grpc/codes" // InvalidArgument, Internal
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status" // Error
 
 	"vektordeposu/kumepb" // DugumServer ve mesajlar
@@ -46,12 +48,22 @@ func (s *Sunucu) Ara(ctx context.Context, r *kumepb.AraIstek) (*kumepb.AraCevap,
 	if r.K == 0 || r.K > 100 {
 		return nil, status.Error(codes.InvalidArgument, "k 1-100 arasında olmalıdır")
 	}
-	sonuclar, err := s.Depo.Ara(sorgu, int(r.K))
+	// Koordinatör katalog dışı adayları ayıkladıysa sonraki sayfayı isteyebilir.
+	// İlk istekte ek alan yoktur. K sınırı ve mesaj biçimi değişmez.
+	atla := 0
+	if deger := metadata.ValueFromIncomingContext(ctx, "ara-atla"); len(deger) > 0 {
+		n, e := strconv.Atoi(deger[0])
+		if e != nil || n < 0 || n > s.Depo.Sayi() {
+			return nil, status.Error(codes.InvalidArgument, "geçersiz arama başlangıcı")
+		}
+		atla = n
+	}
+	sonuclar, err := s.Depo.Ara(sorgu, atla+int(r.K))
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	c := &kumepb.AraCevap{}
-	for _, x := range sonuclar {
+	for _, x := range sonuclar[min(atla, len(sonuclar)):] {
 		c.Sonuclar = append(c.Sonuclar, &kumepb.Sonuc{Id: x.ID, Skor: x.Skor, Metin: x.Metin})
 	}
 	return c, nil
