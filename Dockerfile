@@ -23,6 +23,12 @@ WORKDIR /veri
 ENTRYPOINT []
 CMD ["dugum"]
 
+# Geçici Linux test kümesi. Üretim imajlarına test ikilisi eklenmez.
+FROM derle AS sinama
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/tmp/go-cache \
+    go test -tags sinama -buildvcs=false -c -o /out/sinama ./sinama
+ENTRYPOINT []
+
 # Embedder koordinatörün çocuk process'i olduğu ve pipe konteyner sınırını
 # geçemediği için gerçek model koordinatörle aynı imajda olmalıdır.
 FROM ghcr.io/omu-ceng-research/sysprog-go:model AS koordinator

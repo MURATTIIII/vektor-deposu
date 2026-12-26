@@ -1,0 +1,7 @@
+=== RUN   TestT4
+    senaryo_test.go:109: 5000 OK, 0 kesilen bağlantı, 36.737 sn
+    senaryo_test.go:110: SIGKILL doğrulandı: koordinator, sıra=0, pid=202
+    senaryo_test.go:114: GET 5000/5000 tam metin doğru
+    senaryo_test.go:119: Yinelenen ADD reddedildi. Yeni ADD ve GET doğru, TOPLAM 5001.
+--- PASS: TestT4 (40.47s)
+PASS

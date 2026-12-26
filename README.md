@@ -1,8 +1,247 @@
-# Dağıtık Vektör Deposu — Şablon
+# Dağıtık Vektör Deposu
 
-Sistem Programlama 2026–2027 dönem ödevinin şablon reposudur. Ödevin bütün
-ayrıntıları (mimari, görevler, testler, puanlama, takvim) ödev metninde
-anlatılmaktadır. Bu dosyada yalnızca şablonun nasıl çalıştırıldığı yer almaktadır.
+OMÜ Bilgisayar Mühendisliği · Sistem Programlama 2026–2027 · Dört kişilik grup
+
+[Ödev metni](odev/ODEV-METNI.md) · [Akış](odev/ODEV-AKISI.md) · [Deney çıktıları](kanit/uye4/) · [Laboratuvar planı](LAB-UYE4.md)
+
+## Mimari ve tasarım kararları
+
+Koordinatör, istemcinin `ADD` metnini çocuk süreçteki embedder'a iletir. Vektör, metin ve id gRPC ile düğümlere gider. Kalıcı katalog yalnızca yerleşim bilgisini tutar. Metinler ve vektörler düğümlerde kalır. `ANSWER`, `ASK` ile aynı süzgeçten geçen sonuçları kullanır.
+
+### Yerleşim ve kopyalar
+
+Asya'nın `koordinator/shard.go` dosyasında `shardBul(id)` değeri `id % 60` olarak hesaplanır. Başlangıçta koordinatör, `uyeler.txt` içindeki üyeleri kimlik sırasıyla haritaya ekler. Sonradan gelen üyeler yeni ADD işlemlerinde dikkate alınır. Katalog her id için gerçek kopyaları saklar.
+
+İlk R düğüme aynı anda `Kaydet` gönderilir. Her denemenin süresi en fazla 3 saniyedir. Başarısız olanın yerine sıradaki farklı aday denenir. R onayı toplanamazsa istemci `ERROR YETERSIZ_KOPYA` alır. Üye sayısı değişince yeni eklemelerin hedefleri değişebilir. Eski kayıtların yerini katalogdaki gerçek kopyalar belirler. Bu sayede yedek düğüme düşen bir kayıt, aynı shard içindeki eski kayıtları yanlış düğüme yönlendirmez. Otomatik yeniden kopyalama bonusu uygulanmadı.
+
+### Üye 4 · B2 · Katalog ve kurtarma
+
+`koordinator/katalog.go`, koordinatörün `VERI` klasöründeki `katalog.log` dosyasını `O_CREATE | O_RDWR | O_APPEND` ile açar. `flock` aynı dosyanın ikinci bir koordinatörce yazılmasını engeller. Açılışta hem dosya hem de üst dizin için `Sync` çağrılır. Her sabit kayıt 56 bayttır. Sayısal alanlar little-endian biçimindedir.
+
+| Bayt aralığı | Boyut | Anlam |
+|---|---:|---|
+| 0–3 | 4 | `KAT1` biçim imzası |
+| 4–11 | 8 | İstemci id'si, uint64. Sıfır geçerlidir. |
+| 12–15 | 4 | Shard numarası |
+| 16–19 | 4 | Kopya sayısı R, 1–8 |
+| 20–51 | 32 | Onay veren R farklı düğümün uint32 kimlikleri. Artan yuvalar sıfırdır. |
+| 52–55 | 4 | İlk 52 baytın IEEE CRC32 değeri |
+
+1. `ShardYerlesim.ayir`, aynı kilit altında hem tamamlanan hem bekleyen id'leri denetler. Çift istek `ErrVar` alır. İlk istek id'yi ayırır. Henüz `TOPLAM` artmaz.
+2. Ağ istekleri boyunca harita kilidi serbesttir. Diğer id'ler ilerleyebilir. Hata dahil her dönüşte `defer` rezervasyonu kaldırır.
+3. Tam R farklı onay denetlenir. `yazMu`, dosyaya ekleme ve `Sync` sırasını korur. Kısa yazmada veya `Sync` hatasında istek başarısız olur. Önceki uzunluğa dönülmeye çalışılır ve yeni yazılar durur. Depolama hatası araştırılmadan hizmete devam edilmemelidir.
+4. Başarılı `Sync` sonrasında iki harita güncellenir. `Ekle` artık `nil` dönebilir ve istemci sunucusu `OK` yazar. Kabul edilen işin kaybolmaması için süreç kapanırken toplu yazmaya güvenilmez.
+5. Açılışta `io.ReadFull` ile kayıtlar sırayla okunur. Son kayıt 56 bayttan kısa kalmışsa önceki sağlam sınıra `Truncate` uygulanır ve dosya `Sync` edilir. Tam kaydın CRC'si hatalıysa, id yineleniyorsa veya R değişmişse açılış durur. Sağlam kayıtları sessizce kaybetmemek için tüm devamı silinmez.
+6. `indeks[id]` shard'ı, `shardlar[shard][id]` ise gerçek düğümleri verir. Her ikisi logdan yeniden kurulur. Üyelik bilgisi şablondaki `uyeler.txt` dosyasındadır. Yeniden başlatılan koordinatör üyeleri kalp atışı gelince canlı işaretler.
+
+**Örnek.** 42 ve 102 numaralı kayıtlar aynı shard'a düşer. Birinin onayları 1 ve 2, diğerinin onayları 1 ve 3 numaralı düğümden gelmişse GET farklı kopya listelerini kullanır. `TestKatalogAsyaYenidenAcilis` bu durumu beş üye ile yeniden açılışta denetler.
+
+### GET ve ASK
+
+GET önce katalogda arar. İd yoksa `NOT_FOUND` döner. Canlılar önce olmak üzere kayıtlı kopyalar birer saniye sınırıyla denenir. Hiçbir kopya okunamazsa `ERROR ERISILEMEZ` döner. ASK bütün canlı düğümlere paralel gider. Düğüm başına iki saniyelik süre içinde yalnızca ilgili düğümde kaydı onaylı id'ler kabul edilir. Yinelenen id'ler ayıklanır. Eşit skorlarda küçük id önce gelir.
+
+Katalog dışı sonuçlar ilk sayfayı doldurursa bir sonraki sayfa gRPC üstbilgisi `ara-atla` ile istenir. `dugum/sunucu.go` bu istekte önceki adayları atlar. İstemci komutları, 100 sonuç sınırı ve `.proto` değişmez. İki taraf aynı sürümü kullanmalıdır. Bu ek tarama yalnızca ilk sayfa elendikten sonra yeterli aday kalmazsa gerekir.
+
+### Düğümdeki iki dosya
+
+`dugum/disk.go` önce metin başlığını ve gövdesini yazar, `fsync` yapar, ardından 1544 baytlık vektör kaydını yazıp tekrar `fsync` yapar. Kurtarma metin CRC'lerini ve iki dosyadaki id sırasını karşılaştırır. Yalnız ortak sağlam önek tutulur. Fazlalıklar kesilir ve değişiklikler diske yazılır. Mevcut arama, sorgu başında güncel dosya boyunu eşler, sorgu sonunda `munmap` yapar. Okuma kilidi süresince gelen yazı bekler. Üye 2'nin özgün ölçüm notları aşağıdadır.
+
+## Kurulum ve çalıştırma
+
+Test ayarları `DEPO=disk`, `YERLESIM=shard`, `KOPYA=2`, `DUGUM_SAYISI=5` ve `EMBEDDER=sahte-embedder`. Linux ve Go 1.26+ ile yerel süreçler kullanılabilir. Windows'ta Docker Desktop ve WSL2 Bash kullanılır. Docker kipinde testler geçici bir konteynerde ayrı Linux süreçleridir. Model indirmeye veya açık bir Compose kümesine ihtiyaç duymazlar.
+
+```bash
+bash scripts/cokme-testi.sh
+bash scripts/cokme-testi.sh Ek
+bash scripts/cokme-testi.sh T5
+KIP=docker bash scripts/m3.sh
+```
+
+İlk komut T2, T3, T4 ve koordinatör yük testini yürütür. T1, T2'nin ilk aşamasıdır. Tek başına çalıştırmak için örneğin `bash scripts/cokme-testi.sh T4` kullanılır. İstenirse `KIP=docker` veya `KIP=yerel` seçilebilir. Başarısız test çıkış kodunu 1 yapar. Her çalıştırma `sonuclar/` altında ayrı dizin açar. `ok.tsv` istemciye gerçekten gelen onayları ve metinleri kaydeder. Testler çalışan grubun verisini silmez. Laboratuvar komutu verilen ağ adresine yazdığı için yalnız temiz prova kümesinde kullanılır.
+
+```bash
+go test -race ./...
+go vet -tags sinama ./...
+docker compose up -d --build koordinator dugum
+docker compose exec -T koordinator bash /kod/scripts/sor.sh STATS
+```
+
+İlk iki komut Go kurulu Linux içindir. Çökme senaryoları ayrıca yukarıdaki scriptlerle başlatılır. Gerçek model ve masal için test verisinden ayrı, boş bir Compose projesinde `EMBEDDER=model-embedder docker compose -p masal up -d --build` çalıştırılır. Sonraki Compose komutlarında da `-p masal` kullanılır. Aynı portları kullanan başka bir küme açık olmamalıdır. Aynı veri klasöründe embedding modeli veya R değiştirilmemelidir.
+
+## Ölçüm tablosu ve yorumları
+
+| Ölçüm | Durum | Ayrıntı |
+|---|---|---|
+| M1 | Üye 2'nin macOS sonuçları korunuyor | Alttaki özgün tablo. Soğuk Linux/WSL2 ölçümü ayrıca değerlendirilmeli. |
+| M2 | Üye 1'in ölçümü bekleniyor | Her kayıtta `fsync` ve yalnız ölçüm amaçlı `fsync` olmadan verim, üç koşu ve yorum |
+| M3 | Üç sayım ve üç süre ölçümü tamamlandı | Tek disk düğümünde 1.000 `Kaydet` ve 100 `Ara`, R=1 |
+
+### Üye 4 · M3 · Bir düğümün sistem çağrıları
+
+**Sonuç.** Düğüm bir koşuda ortalama **92.575,33 sistem çağrısı** yaptı. Her üç koşuda da 2.000 `fsync`, 2.100 `fstat` ve 2.000 `pread64` ölçüldü. İzleme kapalıyken aynı iş yükünün tamamı ortalama **15,994 saniye** sürdü.
+
+#### Ortam ve yöntem
+
+| Özellik | Değer |
+|---|---|
+| Ölçüm tarihi | 26 Aralık 2026 |
+| İşlemci | 11. nesil Intel Core i7-11800H, 2,30 GHz |
+| Disk | Samsung MZVL2512HCJQ-00B00, NVMe SSD |
+| İşletim sistemi | Windows 10 Pro 64 bit, 22H2, derleme 19045.7943 |
+| Çalışma ortamı | Ubuntu, WSL 2, WSL paketi 3.0.5.0, Docker Desktop 4.103.0, Docker Engine 29.10.2, Linux/amd64 |
+| Test konteyneri | Linux 6.18.58.1-microsoft-standard-WSL2, Go 1.27.4, `GOMAXPROCS=4` |
+| Veri yolu | Düğüm verileri Docker'ın geçici `/vd-veri` biriminde (ext4, `/dev/sdd`), ölçüm dosyaları Windows'taki proje klasöründe |
+| Küme | Tek koordinatör, bir disk düğümü, `YERLESIM=shard`, `KOPYA=1`, `EMBEDDER=sahte-embedder` |
+| İş yükü | Her tekrarda boş depoya tek istemciyle 1.000 ADD, ardından 100 ASK 10 |
+
+Beş düğüm ve R=2 kullanıldığında 1.000 ADD toplam 2.000 kopyaya, düğüm başına ortalama 400 yazmaya karşılık gelir. M3'te R=1 ve tek düğüm seçilerek bütün isteklerin ölçülen süreçte işlenmesi sağlandı. Diğer testlerin küme ayarı değişmedi.
+
+Proje kökünde Ubuntu Bash üzerinden kullanılan komutlar aşağıdadır.
+
+```bash
+KIP=docker bash scripts/m3.sh
+```
+
+Üç süre ve üç sistem çağrısı sayımı aynı betikle ayrı koşularda alındı.
+
+[Ölçüm kodu](sinama/m3_test.go), `strace -q -f -c -o <çıktı> -p <düğüm_PID>` ile yalnızca depolama düğümüne bağlanır. `-f` iş parçacıklarını kapsar, `-c` özet verir. Test, `TracerPid` ile bağlantıyı doğruladıktan sonra yükü başlatır. Son sorgu doğrulandıktan sonra izleyiciyi durdurur. Beklenen kapanış sinyali ancak geçerli bir özetle birlikte kabul edilir. İstemci ve koordinatör ayrı süreçlerdir. Katalogdaki `fsync` çağrıları bu ölçüme girmez.
+
+#### Deney dosyaları
+
+| Ölçüm | Doğrudan çıktılar |
+|---|---|
+| İzlemesiz | [Üç süre](kanit/uye4/docker/Sure/sure.txt) · [Koşular](kanit/uye4/docker/Sure/cikti.txt) · [Ortam](kanit/uye4/docker/sure-ortam.txt) |
+| İzlemeli | [1. strace özeti](kanit/uye4/docker/M3/tur1/strace.txt) · [2. strace özeti](kanit/uye4/docker/M3/tur2/strace.txt) · [3. strace özeti](kanit/uye4/docker/M3/tur3/strace.txt) |
+| Sayım kontrolü | [Otomatik tablo](kanit/uye4/docker/M3/M3-tablo.md) · [M3 çıktısı](kanit/uye4/docker/M3/cikti.txt) · [Ortam](kanit/uye4/docker/olcum-ortam.txt) |
+
+#### İzlemesiz süre
+
+| İş yükü | 1. tekrar | 2. tekrar | 3. tekrar | Ortalama |
+|---|---:|---:|---:|---:|
+| 1.000 ADD ve 100 ASK 10 | 18,805 sn | 18,211 sn | 10,965 sn | **15,994 sn** |
+
+Süre ilk ADD öncesinde başlar ve son ASK yanıtı doğrulandığında biter. TCP iletişimi, vektör üretimi, diske yazma, istemci günlüğü, arama ve doğrulama bu sürededir. Kümenin başlatılması ve Docker imajının hazırlanması ölçümün dışındadır. En hızlı ve en yavaş tekrar arasında 7,840 saniye fark vardır. `strace` çalışmanın zamanlamasını değiştirebildiğinden süre ve çağrı sayıları ayrı koşulardan alınmıştır.
+
+#### Sistem çağrısı sayıları
+
+Her çağrı satırı `strace -c` çıktısının `calls` sütunundaki sayıları gösterir. Ortalama üç sayının toplamının üçe bölümüdür. Bir tekrarda görünmeyen çağrı o tekrar için sıfır sayıldı. Son sütun çağrının işlevini açıklar. Özet tek başına her çağrıyı belirli bir kaynak satırına bağlamaz.
+
+| Çağrı | 1. tekrar | 2. tekrar | 3. tekrar | Ortalama | İşlevi |
+|---|---:|---:|---:|---:|---|
+| `accept4` | 2 | 2 | 2 | 2,00 | Bağlantı kabul etme denemeleri. |
+| `clone` | 2 | 2 | 1 | 1,67 | Yeni işletim sistemi iş parçacıkları oluşturma. |
+| `close` | 1 | 1 | 1 | 1,00 | Açık bir dosya veya soket tanıtıcısını kapatma. |
+| `epoll_ctl` | 1 | 1 | 1 | 1,00 | Ağ olayları için izlenen tanıtıcıları düzenleme. |
+| `epoll_pwait` | 7.730 | 7.718 | 7.730 | 7.726,00 | Go ağ katmanında hazır soketleri bekleme. |
+| `fstat` | 2.100 | 2.100 | 2.100 | 2.100,00 | Kayıt öncesi iki dosyanın, arama öncesi vektör dosyasının boyunu alma. |
+| `fsync` | 2.000 | 2.000 | 2.000 | 2.000,00 | Her kayıtta metin ve vektörü ayrı ayrı kalıcılaştırma. |
+| `futex` | 13.439 | 13.332 | 13.518 | 13.429,67 | İş parçacıklarını bekletme ve uyandırma. |
+| `getpid` | 4 | 3 | 5 | 4,00 | Süreç kimliğini alma. |
+| `getsockname` | 1 | 1 | 1 | 1,00 | Soketin yerel adresini öğrenme. |
+| `getsockopt` | 4 | 4 | 4 | 4,00 | Soket seçeneklerini okuma. |
+| `gettid` | 2 | 2 | 1 | 1,67 | İş parçacığı kimliğini alma. |
+| `madvise` | 0 | 14 | 0 | 4,67 | Bellek bölgesinin kullanımına dair çekirdeğe ipucu verme. |
+| `mmap` | 112 | 116 | 113 | 113,67 | Vektör dosyasını ve süreçte kullanılan başka bellek bölgelerini eşleme. |
+| `mprotect` | 4 | 4 | 2 | 3,33 | Bellek sayfalarının erişim izinlerini düzenleme. |
+| `munmap` | 103 | 101 | 100 | 101,33 | Arama bitince vektör eşlemesini veya başka bir bellek eşlemesini kaldırma. |
+| `nanosleep` | 53.107 | 52.721 | 53.298 | 53.042,00 | Zamanlayıcı dahil kısa süreli beklemeler. |
+| `openat` | 1 | 1 | 1 | 1,00 | Bir dosya veya dizin açma. |
+| `prctl` | 8 | 12 | 11 | 10,33 | Süreç ya da iş parçacığı ayarları. Örneğin Go bellek bölgelerini adlandırabilir. |
+| `pread64` | 2.000 | 2.000 | 2.000 | 2.000,00 | Her sonuç için metin başlığını ve gövdesini konum belirterek okuma. |
+| `read` | 6.551 | 6.569 | 6.540 | 6.553,33 | Soketler dahil açık tanıtıcılardan okuma denemeleri. |
+| `restart_syscall` | 1 | 1 | 1 | 1,00 | Kesintiye uğrayan uygun bir sistem çağrısını sürdürme. |
+| `rseq` | 2 | 2 | 1 | 1,67 | İş parçacığına ait yeniden başlatılabilir kod bölgesi bilgisini kaydetme. |
+| `rt_sigprocmask` | 12 | 12 | 6 | 10,00 | İş parçacığının engellediği sinyalleri yönetme. |
+| `rt_sigreturn` | 4 | 3 | 5 | 4,00 | Sinyal işleyicisinden çıkıp önceki çalışma durumunu geri yükleme. |
+| `sched_yield` | 171 | 247 | 176 | 198,00 | İşlemciyi çalışmaya hazır diğer iş parçacıklarına bırakma. |
+| `set_robust_list` | 2 | 2 | 1 | 1,67 | İş parçacığı çıkışında çekirdeğin inceleyeceği kilit listesini kaydetme. |
+| `setsockopt` | 6 | 6 | 6 | 6,00 | Soket seçeneklerini ayarlama. |
+| `sigaltstack` | 4 | 4 | 2 | 3,33 | Sinyal işleyicileri için alternatif yığını yapılandırma. |
+| `tgkill` | 4 | 3 | 5 | 4,00 | Belirli bir iş parçacığına sinyal gönderme. |
+| `write` | 5.241 | 5.260 | 5.231 | 5.244,00 | Metin ve vektör kayıtları dahil dosya ve soketlere yazma. |
+| **Toplam** | 92.619 | 92.244 | 92.863 | 92.575,33 | Tüm çağrıların sayısı. |
+
+Üç tekrarda toplam 31 farklı çağrı türü görüldü. Satırları her sütunda ayrı topladığımızda 92.619, 92.244 ve 92.863 elde ettik. Bu değerler `strace` özetindeki `total` satırıyla aynıdır. Üç koşunun toplamı 277.726'dir. Tüm sayımlar üç ayrı `strace` özetiyle karşılaştırıldı.
+
+#### Kod ile ölçümün karşılaştırılması
+
+1. **İki kalıcılık adımı.** [DiskDepo.Kaydet](dugum/disk.go) metin başlığı ve gövdesini birlikte yazıp `metin.dat` için `Sync` çağırır. Ardından vektörü yazıp `vektor.dat` için `Sync` çağırır. Böylece 1.000 yeni kayıt × 2 dosya = **2.000 fsync** elde edilir. Bu sayı tek başına fiziksel diskte kaç yazma yapıldığını göstermez.
+2. **Dosya boyu.** Yazmadan önce iki dosyanın uzunluğu, her aramadan önce de vektör dosyasının boyu alınır. 1.000 × 2 + 100 × 1 = **2.100 fstat**. İlk iki uzunluk, eksik yazma durumunda geri dönülecek konumları verir.
+3. **Sonuç metinleri.** `Ara` en iyi on id'yi seçtikten sonra `getirKilitli` her id için başlığı ve metni iki ayrı `ReadAt` ile okur. 100 sorgu × 10 sonuç × 2 okuma = **2.000 pread64**. Vektörler `mmap` üzerinden tarandığı için her vektör için ayrı bir `pread64` çağrısı gerekmez.
+4. **Bellek ve ağ.** Her sorgu bir eşleme açıp kaldırır. Düğümün tamamında ortalama 113,67 `mmap` ve 101,33 `munmap` ölçülmesi, diğer bellek işlemlerinin de sayıldığını gösterir. Kayıtlar iki dosya yazması gerektirirken ortalama 5.244 `write` görülür. Bu sayı soket yazmalarını da içerir. Yalnız özetten her yazmanın hedefi ayrılamaz.
+5. **Bekleme ve değişkenlik.** En sık çağrı ortalama 53.042 ile `nanosleep` olmuştur. Bu, çağrıların yaklaşık %57,3'idir. Çağrı sıklığı süredeki payı göstermez. `epoll_pwait` ağ beklemeleriyle, `futex` iş parçacıklarının uyutulup uyandırılmasıyla ilişkilidir. Sadece `futex` sayısından uygulamada kilit darboğazı olduğu sonucu çıkarılamaz. İş yüküne doğrudan bağlı üç sayı sabit kalırken bekleme sayıları koşular arasında değişmiştir.
+
+#### Ham özetleri okuma
+
+Üç turda `errors` sütununda sırasıyla 3.887, 3.898 ve 3.837 dönüş sayıldı. Bunların çoğu `read` ve `futex` satırlarındadır. Örneğin bloklamayan bir sokette henüz veri yokken `read` geçici olarak `EAGAIN` döndürebilir. Özet dosyaları her dönüşün hata kodunu vermediği için bu ihtimal tek tek doğrulanamaz. `fsync`, `write`, `fstat` ve `pread64` satırlarında üç turda da hata görünmedi. Her turda 1.000 ADD onaylandı, bağlantı kopmadı ve 100 arama yanıtı doğrulandı. Sistem çağrısının hata dönmesi ile bir istemci isteğinin başarısız olması ayrı ayrı değerlendirilmelidir.
+
+Tekrar çalıştırıldığında zaman damgalı `sonuclar` klasörü içinde `ortam.txt`, `Sure/sure.txt`, `M3/tur1/strace.txt`, `M3/tur2/strace.txt`, `M3/tur3/strace.txt` ve `M3/M3-tablo.md` üretilir. İki aşama ayrı komutlarla çalıştırılırsa çıktılar farklı klasörlerde bulunur.
+
+## Birleşik sürümün test sonuçları
+
+Asya'nın `190bb56` sürümü ve grubun `8d5ac37` sürümündeki disk kurtarma testi birlikte kullanıldı. 26 Aralık 2026 tarihli testler Docker Desktop ve WSL2 içinde Go 1.27.4 ile ext4 üzerinde yürütüldü. [Çökme ortamı](kanit/uye4/docker/test-ortam.txt) · [Ek ve T5 ortamı](kanit/uye4/docker/ek-ortam.txt). Birim testleri, yarış ve statik denetim ayrı Linux ortamında Go 1.26.6 ile yapıldı.
+
+### T1 · Yük dengesi
+
+```text
+DUGUM 1 127.0.0.1:37369 CANLI 4004
+DUGUM 2 127.0.0.1:35531 CANLI 4004
+DUGUM 3 127.0.0.1:36505 CANLI 3992
+DUGUM 4 127.0.0.1:46497 CANLI 3998
+DUGUM 5 127.0.0.1:44285 CANLI 4002
+TOPLAM 10000
+```
+
+10.000 benzersiz id ve iki kopyayla toplam 20.000 kayıt vardır. Düğüm başına ortalama 4.000, kabul aralığı 3.200–4.800'dür. En büyük mutlak sapma 8 kayıttır (%0,2). Beş düğüm de sınırlar içinde kaldı.
+
+### T2–T5 · Çökme ve arama
+
+| Test | Sonuç |
+|---|---|
+| [T2](kanit/uye4/birlesik/T2/cikti.txt) | Üçüncü düğüm durduruldu. 10.000 GET doğru. 20 ASK 10 sorgusunda sıra, id, skor ve metin aynı kaldı. Başlık 5/5’ten 4/4’e indi. |
+| [T3](kanit/uye4/birlesik/T3/cikti.txt) | Düğüm 4 yeniden katıldı, 1.000 yerel metin-vektör çifti doğrulandı. Onaylanan 10.000 kaydın tamamı doğru okundu. |
+| [T4](kanit/uye4/birlesik/T4/cikti.txt) | Koordinatör SIGKILL sonrasında 5.000 kaydı geri yükledi. Aynı id reddedildi, yeni ADD ve GET başarılı oldu. TOPLAM 5.001. |
+| [T5](kanit/uye4/birlesik/T5/cikti.txt) | Bir milyon vektör üzerinde ASK 10. Üç sıcak koşu da 2 saniyenin altındadır. |
+
+T2'de [önceki](kanit/uye4/birlesik/T2/ask-once.txt) ve [sonraki](kanit/uye4/birlesik/T2/ask-sonra.txt) dosyalar bayt bayt eşleşti. Ayrıca önceki Docker koşusuyla aynı 200 sonuç satırı elde edildi. Öğretim ekibinin bağımsız referans id listeleriyle karşılaştırma yapılmadı.
+
+T5 için Üye 2'nin `arama-verisi` aracı ve yalnız `sinama` derlemesinde yer alan çevrimdışı katalog hazırlığı kullanıldı. Veri üretimi ve açılış zamanlamanın dışındadır. TCP sorgusundan onuncu satıra kadar ölçüm yapılır.
+
+```text
+=== RUN   TestT5
+    t5_test.go:24: 1000000 kayıt üretildi: /vd-veri/TestT54191789567/001/dugum-1
+
+    t5_test.go:61: Isınma: 94.729295ms
+    t5_test.go:67: Sıcak 1: 97.829008ms
+    t5_test.go:67: Sıcak 2: 98.643031ms
+    t5_test.go:67: Sıcak 3: 101.589723ms
+    t5_test.go:71: Sıcak ortalama: 99.35392ms
+--- PASS: TestT5 (9.16s)
+PASS
+```
+
+### Ek kontroller
+
+- [Koordinatör yazarken SIGKILL](kanit/uye4/birlesik/Yuk/cikti.txt) sonrasında 2.501 kayıt kurtarıldı. İstemcinin OK aldığı 2.500 metnin tamamı doğrulandı. Son kayıt diske yazıldıktan sonra yanıt ulaşmadan süreç kapanabilir. Kurtarılan toplam onay sayısından büyük olabilir.
+- [Eşzamanlı ADD ve yarım kayıtlar](kanit/uye4/birlesik/Ek/cikti.txt) için aynı id ile 32 istemciden biri OK aldı. 102 katalog dışı aday elendikten sonra geçerli sonuç bulundu.
+- [Katalog ve yerleşim](kanit/uye4/birlesik/koordinator.txt), [Go yarış denetimi](kanit/uye4/birlesik/race.txt) ve [statik denetim](kanit/uye4/birlesik/vet.txt) çıktıları ektedir.
+- T6 dört fiziksel makinede henüz çalıştırılmadı. [Laboratuvar planı ve savunma notları](LAB-UYE4.md).
+
+
+
+## İş bölümü
+
+| Üye | Sorumluluk | Doğrulama |
+|---|---|---|
+| 1 | Düğümde yazma, idempotent kayıt, CRC ve kurtarma | T3 düğüm tarafı, M2 |
+| 2 | Vektör taraması, eşleme ve test verisi üretimi | T5, M1 |
+| 3 · Asya | Shard seçimi, paralel yazma, yedekler, GET ve ASK | T1 ve dağılım, B1/B3 incelemesi |
+| 4 · Turan Kayra Türkoğlu | Kalıcı katalog, katalog düzeyinde yinelenen id kontrolü, kurtarma, çökme scripti, laboratuvar hazırlığı | T2, T3 otomasyonu, T4, M3, T6 koordinasyonu |
+
+
+## Grubun çalışma notları
+
+Önceki sürümlere ait deneyler ve şablon açıklamaları aşağıdadır. Güncel kurulum ve birleşik test sonuçları yukarıdadır.
 
 ### 📄 [Ödev metni için tıklayınız](odev/ODEV-METNI.md)
 
@@ -328,8 +567,7 @@ göndermesinden onuncu sonuç satırını okumasına kadar geçen süre ölçül
 Tüm sorgular `RESULTS 10 1/1` döndürdü. Üç sıcak tekrar da 2 saniyenin
 altında kaldı. Geçici ölçüm kopyasında önceden üretilen kayıtların
 ID'leri basit koordinatörün bellek kataloğuna eklendi ve macOS
-derlemesi için Linux'a özgü `Pdeathsig` ayarı çıkarıldı. Teslim
-yapılandırmasındaki Linux ve kalıcı katalog ile T5 doğrulaması bekliyor.
+derlemesi için Linux'a özgü `Pdeathsig` ayarı çıkarıldı. Linux üzerinde kalıcı katalogla yapılan sonraki T5 ölçümü yukarıdadır.
 
 
 ### mmap eşlemesi ve eşzamanlı erişim
@@ -428,8 +666,7 @@ okundu.
 
 ### Bilinen eksikler
 
-- Katalog şimdilik bellektedir (`BellekKatalog`); kalıcı `katalog.log` ve koordinatör kurtarması
-  Üye 4 tarafından eklenecektir. O zamana kadar T4 geçmez.
+- Üye 3’ün ilk sürümündeki geçici katalog, Üye 4 tarafından kalıcı katalogla değiştirildi. T4 sonucu yukarıdadır.
 - `R` kopya toplanamayan bir ADD'de yazılmış kopyalar düğümde kalır. Katalogda olmadıkları için
   hiçbir cevapta görünmezler. Ama aynı id sonra farklı bir metinle eklenirse o düğüm eski metni
   korur (düğümler idempotenttir).

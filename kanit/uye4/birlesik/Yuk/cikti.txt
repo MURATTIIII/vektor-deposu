@@ -1,0 +1,7 @@
+=== RUN   TestYuk
+    senaryo_test.go:125: SIGKILL doğrulandı: koordinator, sıra=0, pid=300
+    senaryo_test.go:125: 2500 OK, 8 kesilen bağlantı, 17.581 sn
+    senaryo_test.go:131: GET 2500/2500 tam metin doğru
+    senaryo_test.go:132: Kurtarılan katalog 2501, istemcinin OK aldığı 2500 kayıt
+--- PASS: TestYuk (19.81s)
+PASS

@@ -55,6 +55,11 @@ func main() {
 			log.Fatalf("shard yerleşimi açılamadı: %v", err)
 		}
 		y = s
+		defer func() {
+			if err := s.Kapat(); err != nil {
+				log.Printf("katalog kapatma: %v", err)
+			}
+		}()
 	default:
 		log.Fatalf("bilinmeyen YERLESIM: %s", a.Yerlesim)
 	}

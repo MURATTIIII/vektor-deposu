@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
-# ★ BU SCRIPT SİZİN YAZACAĞINIZ KISIMDIR.
-#
-# Ödev dokümanındaki T2 ve T3 senaryolarını otomatik çalıştırmalı ve her biri
-# için sonucu GECTI ya da KALDI olarak basmalıdır. Örnek çıktı:
-#
-#   T2 (1 düğüm kill -9, 10.000 GET + 20 ASK):  GECTI
-#   T3 (yük altında kill -9 ve yeniden başlatma): KALDI  (OK almış 3 id okunamadı: 4411 4412 4415)
-#
-# İpuçları:
-#   - Kümeyi sahte-embedder ile başlatınız (EMBEDDER=sahte-embedder).
-#   - Düğüm öldürmek:   docker kill -s KILL vektor-deposu-dugum-3
-#     başlatmak:        docker start vektor-deposu-dugum-3
-#   - Komut göndermek:  scripts/yukle.sh, scripts/sor.sh ya da doğrudan nc
-#   - OK almış id'lerin listesini bir dosyada tutunuz; sonra hepsini GET ile doğrulayınız.
+# T2, T3 ve varsayılan olarak T4 + koordinatörün yük altında çökmesi.
+# Her senaryo kendi geçici verisini, süreçlerini ve serbest yerel portlarını kullanır.
 set -euo pipefail
-
-echo "henüz yazılmadı" >&2
-exit 1
+cd "$(dirname "$0")/.."
+if (( $# == 0 )); then set -- T2 T3 T4 Yuk; fi
+exec bash scripts/sinama.sh "$@"

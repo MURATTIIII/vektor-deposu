@@ -1,0 +1,52 @@
+=== RUN   TestM3
+=== RUN   TestM3/tur1
+    m3_test.go:120: 1000 OK, 0 kesilen bağlantı, 11.409 sn
+    m3_test.go:132: Özet doğrulandı: fsync=2000, total=92619
+=== RUN   TestM3/tur2
+    m3_test.go:120: 1000 OK, 0 kesilen bağlantı, 11.331 sn
+    m3_test.go:132: Özet doğrulandı: fsync=2000, total=92244
+=== RUN   TestM3/tur3
+    m3_test.go:120: 1000 OK, 0 kesilen bağlantı, 11.325 sn
+    m3_test.go:132: Özet doğrulandı: fsync=2000, total=92863
+=== NAME  TestM3
+    m3_test.go:161:
+        | Sistem çağrısı | 1 | 2 | 3 | Ortalama |
+        |---|---:|---:|---:|---:|
+        | accept4 | 2 | 2 | 2 | 2.00 |
+        | clone | 2 | 2 | 1 | 1.67 |
+        | close | 1 | 1 | 1 | 1.00 |
+        | epoll_ctl | 1 | 1 | 1 | 1.00 |
+        | epoll_pwait | 7730 | 7718 | 7730 | 7726.00 |
+        | fstat | 2100 | 2100 | 2100 | 2100.00 |
+        | fsync | 2000 | 2000 | 2000 | 2000.00 |
+        | futex | 13439 | 13332 | 13518 | 13429.67 |
+        | getpid | 4 | 3 | 5 | 4.00 |
+        | getsockname | 1 | 1 | 1 | 1.00 |
+        | getsockopt | 4 | 4 | 4 | 4.00 |
+        | gettid | 2 | 2 | 1 | 1.67 |
+        | madvise | 0 | 14 | 0 | 4.67 |
+        | mmap | 112 | 116 | 113 | 113.67 |
+        | mprotect | 4 | 4 | 2 | 3.33 |
+        | munmap | 103 | 101 | 100 | 101.33 |
+        | nanosleep | 53107 | 52721 | 53298 | 53042.00 |
+        | openat | 1 | 1 | 1 | 1.00 |
+        | prctl | 8 | 12 | 11 | 10.33 |
+        | pread64 | 2000 | 2000 | 2000 | 2000.00 |
+        | read | 6551 | 6569 | 6540 | 6553.33 |
+        | restart_syscall | 1 | 1 | 1 | 1.00 |
+        | rseq | 2 | 2 | 1 | 1.67 |
+        | rt_sigprocmask | 12 | 12 | 6 | 10.00 |
+        | rt_sigreturn | 4 | 3 | 5 | 4.00 |
+        | sched_yield | 171 | 247 | 176 | 198.00 |
+        | set_robust_list | 2 | 2 | 1 | 1.67 |
+        | setsockopt | 6 | 6 | 6 | 6.00 |
+        | sigaltstack | 4 | 4 | 2 | 3.33 |
+        | tgkill | 4 | 3 | 5 | 4.00 |
+        | total | 92619 | 92244 | 92863 | 92575.33 |
+        | write | 5241 | 5260 | 5231 | 5244.00 |
+
+--- PASS: TestM3 (39.44s)
+    --- PASS: TestM3/tur1 (13.12s)
+    --- PASS: TestM3/tur2 (13.16s)
+    --- PASS: TestM3/tur3 (13.16s)
+PASS

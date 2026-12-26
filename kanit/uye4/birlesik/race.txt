@@ -1,0 +1,18 @@
+?   	vektordeposu/cmd/arama-verisi	[no test files]
+?   	vektordeposu/cmd/dugum	[no test files]
+?   	vektordeposu/cmd/koordinator	[no test files]
+?   	vektordeposu/cmd/onbellek	[no test files]
+?   	vektordeposu/cmd/sahte-embedder	[no test files]
+?   	vektordeposu/cmd/vektorle	[no test files]
+?   	vektordeposu/cmd/yuk	[no test files]
+ok  	vektordeposu/dugum	3.287s
+ok  	vektordeposu/koordinator	6.623s
+?   	vektordeposu/kumepb	[no test files]
+ok  	vektordeposu/sinama	1.089s
+?   	vektordeposu/uygulama/01-yazma-fsync/go	[no test files]
+?   	vektordeposu/uygulama/02-kurtarma/go	[no test files]
+?   	vektordeposu/uygulama/03-mmap-arama/go	[no test files]
+?   	vektordeposu/uygulama/04-pipe-cocuk/go	[no test files]
+?   	vektordeposu/uygulama/05-sifir-kopya/go	[no test files]
+?   	vektordeposu/uygulama/06-mini-kafka/go	[no test files]
+?   	vektordeposu/vektor	[no test files]
