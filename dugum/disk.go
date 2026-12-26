@@ -62,6 +62,11 @@ type DiskDepo struct {
 	vektF  *os.File         // açık vektor.dat
 	ofset  map[uint64]int64 // id → kaydın metin.dat'taki başlangıç baytı
 	// TODO: açık dosyalar, id → ofset haritası, mmap edilmiş bölge, kilitler...
+
+	// olcumFsyncYok yalnızca M2 ölçümü içindir (disk_m2_test.go). Küçük harfle
+	// başladığı için paket dışından değiştirilemez; düğüm programında her zaman
+	// false'tur, yani her Kaydet fsync yapar.
+	olcumFsyncYok bool
 }
 
 // AcDiskDepo, klasördeki dosyaları açmakta (yoksa oluşturmakta), kurtarma
@@ -194,6 +199,18 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 	}
 
 	if _, varMi := d.ofset[id]; varMi {
+		// Aynı id tekrar geldi. Metin de aynıysa bu, koordinatörün yeniden
+		// denemesidir: kayıt zaten kalıcı, yazmadan nil. Metin farklıysa bu id
+		// daha önce yarım kalmış bir ADD'den kalmıştır; nil dönersek koordinatör
+		// yeni metin için OK verir ama bu düğümde eski metin durur (OK sözü
+		// bozulur). Bu yüzden hata dönüyoruz; koordinatör başka düğüm dener.
+		eski, _, err := d.getirKilitli(id) // Lock tutuluyor
+		if err != nil {
+			return err
+		}
+		if eski != metin {
+			return fmt.Errorf("id %d bu düğümde farklı bir metinle kayıtlı", id)
+		}
 		return nil
 	}
 
@@ -213,9 +230,11 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 		d.metinF.Truncate(baslangic) // yarım yazılanı geri al
 		return err
 	}
-	if err := d.metinF.Sync(); err != nil {
-		d.metinF.Truncate(baslangic)
-		return err
+	if !d.olcumFsyncYok {
+		if err := d.metinF.Sync(); err != nil {
+			d.metinF.Truncate(baslangic)
+			return err
+		}
 	}
 
 	vBilgi, err := d.vektF.Stat()
@@ -234,10 +253,12 @@ func (d *DiskDepo) Kaydet(id uint64, metin string, v []byte) error {
 		d.metinF.Truncate(baslangic) // metin de geri: ikisi birlikte ya var ya yok
 		return err
 	}
-	if err := d.vektF.Sync(); err != nil {
-		d.vektF.Truncate(vektBaslangic)
-		d.metinF.Truncate(baslangic)
-		return err
+	if !d.olcumFsyncYok {
+		if err := d.vektF.Sync(); err != nil {
+			d.vektF.Truncate(vektBaslangic)
+			d.metinF.Truncate(baslangic)
+			return err
+		}
 	}
 
 	d.ofset[id] = baslangic // EN SON: iki fsync de bittikten sonra
